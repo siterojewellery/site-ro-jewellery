@@ -19,9 +19,9 @@ export default function HomePage() {
         <EventosHome />
 
         {/* Título Principal */}
-        <section className="py-12 text-center">
-          <h1 className="font-RoxboroughCFBold text-petroleo text-[clamp(2.5rem,7vw,5.5rem)] leading-tight">
-            SUA NOVA JOIA
+        <section className="pt-8 pb-4 text-center">
+          <h1 className="font-BodoniMT text-petroleo text-[clamp(2.5rem,7vw,5.5rem)] leading-tight">
+            SUA NOVA <span className="text-douradoFosco">JOIA</span>
           </h1>
         </section>
 

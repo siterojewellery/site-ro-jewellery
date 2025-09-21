@@ -13,11 +13,7 @@ export default {
         RoxboroughCFBold: ['RoxboroughCF', 'cursive'],
       },      
       colors: {
-        petroleo: "#1c2c3c",
-        brancoPerola: "#faf9f6",
-        douradoFosco: "#c2b280",
-        prataClaraMetalica: "#c0c0c0",
-        champanheClaro: "#f7e7ce",
+        brancoperola: "#faf9f6",
     },
   },
 },

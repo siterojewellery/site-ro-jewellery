@@ -62,13 +62,11 @@ export default function PreFooter() {
 
   return (
     <section className="bg-brancoPerola text-petroleo w-full font-MontserratRegular" aria-labelledby="prefooter-title">
-      {/* Barra superior com linha + voltar ao topo */}
-      <div className="relative container mx-auto px-4">
-        {/* Linha divisória */}
-        <div className="absolute left-0 right-0 top-1/2 h-px bg-petroleo/60 -z-0" />
-        
-        <div className="relative text-center -top-3">
-          <button className="inline-flex flex-col items-center gap-1.5 bg-brancoPerola px-4" onClick={scrollToTop}>
+      {/* Barra superior CORRIGIDA */}
+      <div className="relative container mx-auto px-4 h-10">
+        <div className="absolute left-4 right-4 top-1/2 h-px bg-petroleo/20" />
+        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+          <button className="flex flex-col items-center gap-1.5 bg-brancoPerola px-4" onClick={scrollToTop}>
             <span className="grid place-items-center w-7 h-7 bg-douradoFosco rounded-full">
               <ChevronUp className="w-4 h-4 text-white" />
             </span>
@@ -79,11 +77,9 @@ export default function PreFooter() {
         </div>
       </div>
 
-      {/* Grid 4 colunas */}
-      <div className="container mx-auto px-4 pb-6 pt-2">
-        <div className="grid grid-cols-1 gap-y-6 text-center 
-                        sm:grid-cols-2 sm:gap-x-5 sm:text-left
-                        lg:grid-cols-4 lg:gap-x-8">
+      {/* Flexbox*/}
+      <div className="container mx-auto px-4 pb-8 pt-8">
+        <div className="flex flex-wrap justify-between gap-y-8 text-center md:text-left">
           <LinkList title="Explorar" items={explorar} />
           <LinkList title="Descobrir" items={descobrir} />
           <LinkList title="Conheça a Marca" items={sobreNos} />

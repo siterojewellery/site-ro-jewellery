@@ -8,7 +8,7 @@ export default function BlocoThreeImages() {
   };
 
   return (
-    <section className="bg-brancoPerola w-full py-12 px-4 sm:px-6 lg:py-16">
+    <section className="bg-brancoPerola w-full py-4 px-4 sm:px-6">
       <div className="container mx-auto max-w-6xl">
         <div className="flex flex-col xl:flex-row items-center gap-8 xl:gap-12">
           
@@ -44,7 +44,7 @@ export default function BlocoThreeImages() {
           {/* --- Bloco de Texto --- */}
           <div className="w-full xl:w-1/2 flex flex-col items-center xl:items-start text-center xl:text-left">
             <h2 className="text-3xl md:text-4xl font-RoxboroughCFBold text-petroleo mb-4">
-              Joias com Significado
+              Joias com <span className="text-douradoFosco">Significado</span>
             </h2>
             <p className="text-base md:text-lg font-MontserratRegular text-petroleo/90 mb-6 leading-relaxed max-w-prose">
               Cada peça é criada para você, com cuidado e atenção aos detalhes. Transformamos memórias e desejos em joias únicas que contam a sua história, unindo a tradição do artesanato com um design moderno e atemporal.

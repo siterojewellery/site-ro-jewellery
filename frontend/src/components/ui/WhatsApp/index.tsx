@@ -25,7 +25,7 @@ export default function WhatsApp({
       aria-label="Falar no WhatsApp"
       // Classes base + posicionamento + classes customizadas
       className={`
-        fixed bottom-6 ${positionClasses} z-40
+        fixed bottom-40 ${positionClasses} z-40
         grid place-items-center
         w-14 h-14 md:w-16 md:h-16
         bg-douradoFosco rounded-full

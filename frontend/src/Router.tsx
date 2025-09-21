@@ -3,7 +3,7 @@ import ScrollToTop from "./ScrollToTop";
 import ScrollToHash from "./ScrollToHash";
 
 import HomePage from "./pages/Home";
-
+/*
 import PoliticaPrivacidadePage from "./pages/PoliticaPrivacidade";
 import ContatoPage from "./pages/Contato";
 
@@ -23,7 +23,7 @@ import PagamentoErroPage from "./pages/pagamento/PagamentoErro";
 import PagamentoSucessoPage from "./pages/pagamento/PagamentoSucesso";
 import PagamentoPendentePage from "./pages/pagamento/PagamentoPendente";
 import PagamentoRecusadoPage from "./pages/pagamento/PagamentoRecusado";
-
+*/
 
 function AppRouter() {
   return (
@@ -32,7 +32,7 @@ function AppRouter() {
       <ScrollToHash />
         <Routes>
           <Route path="/" element={<HomePage />} />
-          
+          {/*
           <Route path="/politica-de-privacidade" element={<PoliticaPrivacidadePage />}/>
           <Route path="/contato/" element={<ContatoPage />}/>
           
@@ -52,6 +52,7 @@ function AppRouter() {
           <Route path="/pagamento/sucesso" element={<PagamentoSucessoPage />}/>
           <Route path="/pagamento/pendente" element={<PagamentoPendentePage />}/>
           <Route path="/pagamento/recusado" element={<PagamentoRecusadoPage />}/>
+          */}
         </Routes>     
     </Router>
   );

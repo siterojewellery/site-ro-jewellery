@@ -47,7 +47,7 @@ export default function CategoriasHome() {
   }
 
   return (
-    <section className="w-full py-12 px-4 sm:px-6 bg-brancoPerola">
+    <section className="w-full py-4 px-4 sm:px-6 bg-brancoPerola">
       <div className="relative w-full max-w-6xl mx-auto">
         <Swiper
           modules={[Navigation]}
@@ -81,17 +81,17 @@ export default function CategoriasHome() {
                 <span className="font-BodoniMT text-petroleo text-xl">Ver Tudo</span>
               </div>
               <p className="mt-4 font-BodoniMT text-petroleo text-2xl md:text-3xl">
-                Todas as Categorias
+                Outras
               </p>
             </Link>
           </SwiperSlide>
         </Swiper>
         
         {/* Botões de Navegação Customizados */}
-        <button className="swiper-button-prev-custom absolute top-1/2 -translate-y-1/2 -left-4 md:-left-8 z-10 p-2 bg-brancoPerola/80 rounded-full shadow-md hover:bg-brancoPerola transition-colors">
+        <button className="swiper-button-prev-custom absolute top-[40%] -translate-y-1/2 -left-4 md:-left-8 z-10 p-2 bg-brancoPerola/80 rounded-full shadow-md hover:bg-brancoPerola transition-colors">
           <ChevronLeft className="text-petroleo" />
         </button>
-        <button className="swiper-button-next-custom absolute top-1/2 -translate-y-1/2 -right-4 md:-right-8 z-10 p-2 bg-brancoPerola/80 rounded-full shadow-md hover:bg-brancoPerola transition-colors">
+        <button className="swiper-button-next-custom absolute top-[40%] -translate-y-1/2 -right-4 md:-right-8 z-10 p-2 bg-brancoPerola/80 rounded-full shadow-md hover:bg-brancoPerola transition-colors">
           <ChevronRight className="text-petroleo" />
         </button>
       </div>

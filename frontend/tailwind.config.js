@@ -9,11 +9,15 @@ export default {
       fontFamily: {
         BodoniMT: ['BodoniMT', 'cursive'],
         MontserratRegular: ['Montserrat', 'cursive'],
-        RoxboroughCFRegular: ['RoxboroughCF', 'cursive'],
-        RoxboroughCFBold: ['RoxboroughCF', 'cursive'],
+        RoxboroughCF: ['RoxboroughCF', 'serif'], 
+        RoxboroughCFBold: ['RoxboroughCFBold', 'serif'], 
       },      
       colors: {
-        brancoperola: "#faf9f6",
+        petroleo: "#1c2c3c",
+        brancoPerola: "#faf9f6",
+        douradoFosco: "#c2b280",
+        prataClaraMetalica: "#c0c0c0",
+        champanheClaro: "#f7e7ce",
     },
   },
 },
