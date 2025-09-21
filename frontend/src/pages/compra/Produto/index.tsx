@@ -1,3 +1,4 @@
+// frontend/src/pages/compra/Produto/index.tsx
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { useApi } from "../../../hooks/UseApi";
@@ -13,10 +14,12 @@ import WhatsApp from "../../../components/ui/WhatsApp";
 import Cookies from "../../../components/ui/Cookies";
 import ProdutosRelacionados from "../../../components/ui/ProdutosRelacionados";
 import ImagePreviewModal from "../../../components/ui/ImagePreviewModal";
+import CalculadoraFrete from "../../../components/ui/CalculadoraFrete";
 
 // Swiper
 import { Swiper, SwiperSlide } from "swiper/react";
-import { Navigation, Thumbs } from "swiper/modules";
+import type { Swiper as SwiperCore } from 'swiper/types'; // Importando o tipo
+import { Navigation, Thumbs, Controller } from "swiper/modules";
 import { Minus, Plus, ShoppingCart, ChevronDown } from "lucide-react";
 import "swiper/css";
 import "swiper/css/navigation";
@@ -28,7 +31,6 @@ function useDependentApi<T>(apiFunc: (id: string) => Promise<{ data: T }>, id?: 
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Só executa a chamada se o ID existir
     if (id) {
       setLoading(true);
       apiFunc(id)
@@ -42,7 +44,7 @@ function useDependentApi<T>(apiFunc: (id: string) => Promise<{ data: T }>, id?: 
 
 export default function ProdutoPage() {
   const { id } = useParams<{ id: string }>();
-  const [thumbsSwiper, setThumbsSwiper] = useState<any>(null);
+  const [thumbsSwiper, setThumbsSwiper] = useState<SwiperCore | null>(null);
   const [quantidade, setQuantidade] = useState(1);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [previewImageUrl, setPreviewImageUrl] = useState('');
@@ -52,9 +54,9 @@ export default function ProdutoPage() {
   const { data: relacionados, loading: loadingRelacionados } = useDependentApi(getProdutosRelacionados, id);
 
   useEffect(() => {
-  if (produto?.tamanhos && produto.tamanhos.length > 0 && !selectedTamanho) {
-    setSelectedTamanho(produto.tamanhos[0].id);
-  }
+    if (produto?.tamanhos && produto.tamanhos.length > 0 && !selectedTamanho) {
+      setSelectedTamanho(produto.tamanhos[0].id);
+    }
   }, [produto, selectedTamanho]);
 
   const handleImageClick = (imageUrl: string) => {
@@ -92,10 +94,16 @@ export default function ProdutoPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 lg:gap-16">
             <div>
               <Swiper
-                modules={[Navigation, Thumbs]}
+                modules={[Navigation, Thumbs, Controller]} // Controller é útil para sincronização
                 thumbs={{ swiper: thumbsSwiper && !thumbsSwiper.destroyed ? thumbsSwiper : null }}
                 navigation
                 className="w-full aspect-[5/3] rounded-lg overflow-hidden border border-petroleo/10 mb-4 cursor-pointer"
+                // --- ADICIONADO: Evento que dispara a cada mudança de slide ---
+                onSlideChange={(swiper) => {
+                  if (thumbsSwiper && !thumbsSwiper.destroyed) {
+                    thumbsSwiper.slideTo(swiper.activeIndex);
+                  }
+                }}
               >
                 {produto.imagens.map((img, index) => (
                   <SwiperSlide key={index} onClick={() => handleImageClick(img.imagem)}>
@@ -109,8 +117,11 @@ export default function ProdutoPage() {
                 spaceBetween={12}
                 slidesPerView={3}
                 watchSlidesProgress={true}
-                modules={[Thumbs]}
-                className="produto-images-thumb w-full aspect-[3/2] h-24 md:h-32"
+                modules={[Thumbs, Navigation]}
+                className="produto-images-thumb w-full h-24 md:h-32"
+                // --- ADICIONADO: Propriedades para centralizar e seguir o clique ---
+                centeredSlides={true}
+                slideToClickedSlide={true}
               >
                 {produto.imagens.map((img, index) => (
                   <SwiperSlide key={index} className="cursor-pointer rounded-md overflow-hidden opacity-60 transition-all border-2 border-transparent">
@@ -120,8 +131,8 @@ export default function ProdutoPage() {
               </Swiper>
 
               <div className="mt-8">
-                  <h3 className="font-BodoniMT text-3xl border-b border-petroleo/90 text-petroleo">Descrição</h3>
-                  <div className="prose prose-sm max-w-none text-petroleo/90" dangerouslySetInnerHTML={{ __html: produto.descricao }} />
+                  <h3 className="font-BodoniMT text-3xl border-b border-petroleo/30 text-petroleo">Descrição</h3>
+                  <div className="mt-4 prose prose-sm max-w-none text-petroleo/90" dangerouslySetInnerHTML={{ __html: produto.descricao }} />
               </div>
             </div>
 
@@ -129,7 +140,6 @@ export default function ProdutoPage() {
               <h1 className="font-BodoniMT text-4xl md:text-5xl text-petroleo">{produto.nome}</h1>
               <p className="font-Montserrat text-4xl text-douradoFosco font-bold my-4">{precoFormatado}</p>
               
-              {/* --- NOVO SELETOR DE TAMANHO (DROPDOWN) --- */}
               {produto.tamanhos && produto.tamanhos.length > 0 && (
                 <div className="mb-6">
                   <label htmlFor="tamanho-select" className="font-BodoniMT text-xl mb-3 text-petroleo block">Tamanho</label>
@@ -155,9 +165,23 @@ export default function ProdutoPage() {
 
               <div className="flex items-center gap-4 my-6">
                 <div className="flex items-center border border-petroleo/50 rounded-md">
-                  <button onClick={() => setQuantidade(q => Math.max(1, q - 1))} className="p-3"><Minus size={16} /></button>
-                  <span className="px-4 font-semibold text-lg">{quantidade}</span>
-                  <button onClick={() => setQuantidade(q => q + 1)} className="p-3"><Plus size={16} /></button>
+                  <button 
+                    onClick={() => setQuantidade(q => Math.max(1, q - 1))} 
+                    className="p-3 disabled:opacity-50"
+                    disabled={quantidade <= 1}
+                  >
+                    <Minus size={16} />
+                  </button>
+                  
+                  <span className="px-4 font-semibold text-lg select-none">{quantidade}</span>
+
+                  <button 
+                    onClick={() => setQuantidade(q => Math.min(produto.qtd_disponivel, q + 1))} 
+                    className="p-3 disabled:opacity-50 disabled:cursor-not-allowed"
+                    disabled={quantidade >= produto.qtd_disponivel}
+                  >
+                    <Plus size={16} />
+                  </button>
                 </div>
                 <button className="w-full py-3 bg-petroleo text-brancoPerola font-bold rounded-lg hover:bg-douradoFosco transition-colors flex items-center justify-center gap-2">
                   <ShoppingCart size={20} />
@@ -165,13 +189,13 @@ export default function ProdutoPage() {
                 </button>
               </div>
 
-              <div className="mt-auto pt-6">
-                <h3 className="font-BodoniMT text-3xl mb-2">Calcular Frete</h3>
-                <div className="flex gap-2">
-                  <input type="text" placeholder="Digite seu CEP" className="flex-grow border border-petroleo/30 rounded-md px-3 py-2 focus:ring-1 focus:ring-douradoFosco" />
-                  <button className="px-4 bg-petroleo/90 text-brancoPerola rounded-md hover:bg-douradoFosco">OK</button>
-                </div>
-              </div>
+              {produto.qtd_disponivel > 0 && (
+                <p className="text-sm text-petroleo/80 -mt-4 mb-4">
+                  ({produto.qtd_disponivel} {produto.qtd_disponivel > 1 ? 'unidades disponíveis' : 'unidade disponível'})
+                </p>
+              )}
+
+              <CalculadoraFrete produtoId={produto.id} quantidade={quantidade} />
 
               <div className="text-petroleo/90 space-y-4 py-6">
                 <div>
@@ -187,7 +211,6 @@ export default function ProdutoPage() {
           </div>
         </main>
         
-        {/* **CORREÇÃO FINAL**: Renderiza apenas quando não estiver carregando e houver dados */}
         {!loadingRelacionados && relacionados && relacionados.length > 0 && (
           <ProdutosRelacionados produtos={relacionados} />
         )}

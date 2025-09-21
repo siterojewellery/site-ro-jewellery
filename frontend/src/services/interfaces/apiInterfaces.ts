@@ -99,7 +99,7 @@ export interface FreteOption {
   // Exemplo genérico; ajuste conforme a resposta real da Melhor Envio
   id: number;
   name: string;
-  price: number;
+  price: string;
   delivery_time: number;
   // ... outras propriedades da API
 }
