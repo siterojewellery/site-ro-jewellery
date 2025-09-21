@@ -71,7 +71,7 @@ export interface TamanhoProduto {
 export interface ProdutoListItem {
   id: UUID;
   nome: string;
-  preco: number;
+  preco: string;
   categorias: CategoriaNested[];
   primeira_imagem: string | null; // URL ou null
 }
@@ -80,7 +80,7 @@ export interface ProdutoDetail {
   id: UUID;
   nome: string;
   descricao: string;
-  preco: number;
+  preco: string;
   qtd_disponivel: number;
   peso: number;
   comprimento: number;
@@ -122,7 +122,7 @@ export interface ItemPedidoInput {
 export interface FreteEscolhidoInput {
   transportadora: string;
   servico_id: number;
-  preco_frete: number;
+  preco_frete: string;
   entrega_estimada_dias: number;
 }
 
