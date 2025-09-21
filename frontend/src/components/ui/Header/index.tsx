@@ -20,6 +20,7 @@ export default function Header() {
   const [endereco, setEndereco] = useState<Endereco | null>(null);
   const [isCompact, setIsCompact] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isSearchVisible, setIsSearchVisible] = useState(false);
   
   const navigate = useNavigate();
   const { data: categorias } = useApi<Categoria[]>(getCategorias, 'categorias');
@@ -96,9 +97,24 @@ export default function Header() {
                 <Link to="/" aria-label="Página inicial"><img src="/logo-petroleo.svg" alt="RoAlves Jewellery" className="h-16 object-contain" /></Link>
               </div>
               <div className="justify-self-end flex items-center gap-3">
-                 <button onClick={handleSearch} className="flex items-center gap-2 text-sm hover:opacity-80 transition-opacity">
-                  <Search className="h-4 w-4" /><span className="hidden sm:inline">Buscar</span>
-                </button>
+                 {isSearchVisible ? (
+                  <div className="relative">
+                    <input
+                      type="search"
+                      placeholder="Buscar..."
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      onKeyDown={onKeyDown}
+                      onBlur={() => setIsSearchVisible(false)} // Esconde ao perder o foco
+                      autoFocus
+                      className="h-9 w-40 rounded-md border border-petroleo/30 px-3 text-sm focus:border-petroleo focus:ring-1 focus:ring-petroleo transition-all duration-300"
+                    />
+                  </div>
+                  ) : (
+                  <button onClick={() => setIsSearchVisible(true)} className="flex items-center gap-2 text-sm hover:opacity-80 transition-opacity">
+                    <Search className="h-4 w-4" /><span className="hidden sm:inline">Buscar</span>
+                  </button>
+                  )}
                 <Link to="/carrinho" aria-label="Abrir carrinho" className="grid place-items-center w-8 h-8 border border-petroleo rounded-full hover:bg-petroleo hover:text-white transition-colors">
                   <ShoppingCart size={18} />
                 </Link>
@@ -121,7 +137,7 @@ export default function Header() {
       </div>
       
       {/* Header Compacto */}
-      <div className={`fixed top-0 left-0 right-0 bg-brancoPerola/95 backdrop-blur-sm z-40 shadow-md transition-all duration-300 ${isCompact ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'}`}>
+      <div className={`fixed top-0 left-0 right-0 bg-brancoPerola backdrop-blur-sm z-40 shadow-md transition-all duration-300 ${isCompact ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'}`}>
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-3 items-center h-16">
             {/* --- MUDANÇA AQUI: Logo adicionada --- */}

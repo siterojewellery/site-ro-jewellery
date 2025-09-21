@@ -116,15 +116,20 @@ if not CORS_ALLOW_ALL_ORIGINS:
 else:
     CORS_ALLOWED_ORIGINS = []
 
-CORS_ALLOWED_HEADERS = [
+CORS_ALLOW_HEADERS = [
     'accept',
     'accept-encoding',
     'authorization',
     'content-type',
-    'x-api-key',
+    'dnt',
+    'origin',
+    'user-agent',
     'x-csrftoken',
     'x-requested-with',
+    'x-api-key',
 ]
+
+CORS_ALLOW_CREDENTIALS = True
 
 ROOT_URLCONF = 'backend.urls'
 
