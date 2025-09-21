@@ -330,7 +330,7 @@ class PedidoCreateSerializer(serializers.Serializer):
                 "payer": {"name": contato.nome, "surname": contato.sobrenome, "email": contato.email},
                 "back_urls": {
                     "success": f"{settings.FRONTEND_BASE_URL}/pagamento/sucesso",
-                    "failure": f"{settings.FRONTEND_BASE_URL}/pagamento/falha",
+                    "failure": f"{settings.FRONTEND_BASE_URL}/pagamento/recusado",
                     "pending": f"{settings.FRONTEND_BASE_URL}/pagamento/pendente"
                 },
                 "auto_return": "approved",
