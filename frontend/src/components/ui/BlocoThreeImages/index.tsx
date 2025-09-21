@@ -51,7 +51,7 @@ export default function BlocoThreeImages() {
             </p>
             <button
               onClick={handleNavigate}
-              className="px-8 py-3 bg-petroleo text-brancoPerola font-MontserratRegular font-semibold rounded-lg hover:bg-petroleo/90 transition-colors duration-200 shadow-sm hover:shadow-md"
+              className="px-8 py-3 bg-petroleo text-brancoPerola font-MontserratRegular font-semibold rounded-lg hover:bg-douradoFosco/90 transition-colors duration-200 shadow-sm hover:shadow-md"
             >
               Conheça o Processo
             </button>

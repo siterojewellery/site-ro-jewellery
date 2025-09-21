@@ -3,6 +3,7 @@ import Header from "../../components/ui/Header";
 import PreFooter from "../../components/ui/PreFooter";
 import Footer from "../../components/ui/Footer";
 import WhatsApp from "../../components/ui/WhatsApp";
+import Cookies from "../../components/ui/Cookies"; 
 
 // Componente helper para os títulos de seção, já com o ID para as âncoras
 const H2 = ({ id, children }: { id: string; children: ReactNode }) => (
@@ -158,6 +159,7 @@ export default function PoliticaPrivacidadePage() {
       </main>
 
       <WhatsApp />
+      <Cookies />
       <PreFooter />
       <Footer />
     </div>

@@ -4,17 +4,14 @@ import ScrollToHash from "./ScrollToHash";
 
 import PaginaNaoEncontradaPage from "./pages/PaginaNaoEncontrada";
 
-import PoliticaPrivacidadePage from "./pages/PoliticaPrivacidade"
-
 import HomePage from "./pages/Home";
-/*
 import PoliticaPrivacidadePage from "./pages/PoliticaPrivacidade";
 import ContatoPage from "./pages/Contato";
 
 import ParaVocePage from "./pages/informacoes/ParaVoce";
 import EventosPage from "./pages/informacoes/Eventos";
 import SobreNosPage from "./pages/informacoes/SobreNos";
-
+/*
 import JoiasPage from "./pages/compra/Joias";
 import ProdutoPage from "./pages/compra/Produto";
 import CarrinhoPage from "./pages/compra/Carrinho";
@@ -38,12 +35,12 @@ function AppRouter() {
           <Route path="/" element={<HomePage />} />
           
           <Route path="/politica-de-privacidade" element={<PoliticaPrivacidadePage />}/>
-          {/*<Route path="/contato/" element={<ContatoPage />}/>
+          <Route path="/contato/" element={<ContatoPage />}/>
           
           <Route path="/para-voce" element={<ParaVocePage />} />
           <Route path="/eventos" element={<EventosPage />} />
           <Route path="/sobre-nos" element={<SobreNosPage />} />
-          
+          {/*
           <Route path="/joias" element={<JoiasPage />} />
           <Route path="/produto/:id" element={<ProdutoPage />} />
           <Route path="/carrinho/" element={<CarrinhoPage />}/>

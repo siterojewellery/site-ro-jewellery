@@ -80,9 +80,6 @@ export default function CategoriasHome() {
               <div className="w-full max-w-[280px] aspect-square bg-champanheClaro/80 flex items-center justify-center overflow-hidden rounded-lg shadow-sm group-hover:scale-105 group-hover:shadow-lg transition-all duration-300">
                 <span className="font-BodoniMT text-petroleo text-xl">Ver Tudo</span>
               </div>
-              <p className="mt-4 font-BodoniMT text-petroleo text-2xl md:text-3xl">
-                Outras
-              </p>
             </Link>
           </SwiperSlide>
         </Swiper>
