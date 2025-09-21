@@ -1,3 +1,4 @@
+// frontend/src/components/ui/Header/index.tsx
 import { useState, useEffect, useCallback, KeyboardEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { MapPin, Search, ShoppingCart, Menu, X } from "lucide-react";
@@ -8,6 +9,7 @@ import { useApi } from "../../../hooks/UseApi";
 import { getCategorias } from "../../../services/CategoriaService";
 import { Categoria, Endereco } from "../../../services/interfaces/apiInterfaces";
 import { EnderecoViaCepResult } from "../../../services/interfaces/enderecoCepInterfaces";
+import { slugify } from "../../../utils/slugify"; // Importando nosso utilitário
 
 const LS_CEP_KEY = "roalves_endereco_cep";
 
@@ -23,7 +25,8 @@ export default function Header() {
   const [isSearchVisible, setIsSearchVisible] = useState(false);
   
   const navigate = useNavigate();
-  const { data: categorias } = useApi<Categoria[]>(getCategorias, 'categorias');
+  // Busca todas as categorias para a lógica de busca inteligente
+  const { data: categorias } = useApi<Categoria[]>(getCategorias);
 
   useEffect(() => {
     let lastScrollY = window.scrollY;
@@ -56,15 +59,30 @@ export default function Header() {
     } catch (e) { console.error("Falha ao salvar endereço", e); }
   };
   
+  // --- FUNÇÃO DE BUSCA ATUALIZADA ---
   const handleSearch = useCallback(() => {
     const term = query.trim();
     if (!term) return;
+
     const normalizedTerm = normalize(term);
-    const categoriaEncontrada = categorias?.find(c => normalize(c.nome_categoria) === normalizedTerm);
-    const searchParams = new URLSearchParams({ q: term });
-    if (categoriaEncontrada) searchParams.set('categoriaId', categoriaEncontrada.id);
-    navigate(`/joias?${searchParams.toString()}`);
+
+    // Verifica se o termo de busca corresponde a uma categoria (singular ou plural)
+    const categoriaEncontrada = categorias?.find(c => 
+      normalize(c.nome_categoria) === normalizedTerm || 
+      normalize(c.nome_plural) === normalizedTerm
+    );
+
+    if (categoriaEncontrada) {
+      // Se encontrou, navega para a página da categoria
+      navigate(`/joias?categoria=${slugify(categoriaEncontrada.nome_categoria)}`);
+    } else {
+      // Se não, faz uma busca por texto
+      navigate(`/joias?q=${encodeURIComponent(term)}`);
+    }
+
     setQuery("");
+    setIsSearchVisible(false); // Esconde o campo de busca após pesquisar
+
   }, [query, categorias, navigate]);
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -140,7 +158,6 @@ export default function Header() {
       <div className={`fixed top-0 left-0 right-0 bg-brancoPerola backdrop-blur-sm z-40 shadow-md transition-all duration-300 ${isCompact ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'}`}>
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-3 items-center h-16">
-            {/* --- MUDANÇA AQUI: Logo adicionada --- */}
             <div className="justify-self-start flex items-center gap-4">
               <button onClick={() => setIsMenuOpen(!isMenuOpen)} aria-label="Abrir menu">
                 {isMenuOpen ? <X className="text-petroleo" size={28} /> : <Menu className="text-petroleo" size={28} />}

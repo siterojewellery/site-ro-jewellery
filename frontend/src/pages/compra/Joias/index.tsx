@@ -75,14 +75,19 @@ export default function JoiasPage() {
   }, [produtos, activeCategoria, termoBuscaQuery, precoMin, precoMax]);
 
   const mudarFiltroCategoria = (slug: string) => {
-    const newParams = new URLSearchParams(location.search);
     if (slug === 'todos') {
-      newParams.delete('categoria');
+      // **CORREÇÃO: Navega para a URL limpa, removendo todos os parâmetros**
+      navigate("/joias");
     } else {
+      const newParams = new URLSearchParams();
+      // Mantém o parâmetro de busca 'q' se ele existir
+      if (termoBuscaQuery) {
+        newParams.set('q', termoBuscaQuery);
+      }
       newParams.set('categoria', slug);
+      navigate(`/joias?${newParams.toString()}`);
     }
     setVisibleCount(9);
-    navigate(`/joias?${newParams.toString()}`);
   };
 
   const aplicarFiltrosAvancados = (payload: { precoMin?: string, precoMax?: string, categoriaId?: string }) => {
