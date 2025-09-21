@@ -38,3 +38,15 @@ html, body { scroll-behavior: smooth; }
   font-style: normal;
   font-display: swap;
 }
+
+/* Estilos customizados para o Swiper da Página de Produto */
+.produto-images-thumb .swiper-slide-thumb-active {
+  opacity: 1;
+  border: 2px solid #c2b280; /* Borda dourada na thumbnail ativa */
+}
+
+/* Cor das setas de navegação do Swiper */
+.swiper-button-next,
+.swiper-button-prev {
+  color: #c2b280 !important; /* Cor dourada, com !important para garantir a sobreposição */
+}

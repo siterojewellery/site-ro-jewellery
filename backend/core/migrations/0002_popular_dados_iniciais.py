@@ -69,7 +69,7 @@ def popular_dados(apps, schema_editor):
         tamanhos_aneis[str(val)], _ = Tamanho.objects.get_or_create(nome="Anel", valor=str(val))
     for val in ["PP", "P", "M", "G", "GG"]:
         tamanhos_braceletes[val], _ = Tamanho.objects.get_or_create(nome="Bracelete", valor=val)
-    tamanho_unico, _ = Tamanho.objects.get_or_create(nome="Único", valor="UNICO")
+    tamanho_unico, _ = Tamanho.objects.get_or_create(nome="Único", valor="único")
     print("Tamanhos criados com sucesso.")
 
     print("Iniciando a importação de produtos do CSV...")

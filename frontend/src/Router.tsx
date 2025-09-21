@@ -13,8 +13,8 @@ import EventosPage from "./pages/informacoes/Eventos";
 import SobreNosPage from "./pages/informacoes/SobreNos";
 
 import JoiasPage from "./pages/compra/Joias";
-/*
 import ProdutoPage from "./pages/compra/Produto";
+/*
 import CarrinhoPage from "./pages/compra/Carrinho";
 
 import InformacoesEntregaPage from "./pages/checkout/InformacoesEntrega";
@@ -42,8 +42,8 @@ function AppRouter() {
           <Route path="/sobre-nos" element={<SobreNosPage />} />
           
           <Route path="/joias" element={<JoiasPage />} />
-          {/*<Route path="/produto/:id" element={<ProdutoPage />} />
-          <Route path="/carrinho/" element={<CarrinhoPage />}/>
+          <Route path="/produto/:id" element={<ProdutoPage />} />
+          {/*<Route path="/carrinho/" element={<CarrinhoPage />}/>
           
           <Route path="/checkout/informacoes-de-entrega/" element={<InformacoesEntregaPage />}/>
           <Route path="/checkout/informacoes-de-contato/" element={<InformacoesContatoPage />}/>
