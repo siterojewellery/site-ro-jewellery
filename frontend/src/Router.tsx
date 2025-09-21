@@ -2,6 +2,8 @@ import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import ScrollToTop from "./ScrollToTop";
 import ScrollToHash from "./ScrollToHash";
 
+import PaginaNaoEncontradaPage from "./pages/PaginaNaoEncontrada";
+
 import HomePage from "./pages/Home";
 /*
 import PoliticaPrivacidadePage from "./pages/PoliticaPrivacidade";
@@ -53,6 +55,7 @@ function AppRouter() {
           <Route path="/pagamento/pendente" element={<PagamentoPendentePage />}/>
           <Route path="/pagamento/recusado" element={<PagamentoRecusadoPage />}/>
           */}
+          <Route path="*" element={<PaginaNaoEncontradaPage />} />
         </Routes>     
     </Router>
   );
