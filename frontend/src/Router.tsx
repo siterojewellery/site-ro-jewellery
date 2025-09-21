@@ -4,6 +4,8 @@ import ScrollToHash from "./ScrollToHash";
 
 import PaginaNaoEncontradaPage from "./pages/PaginaNaoEncontrada";
 
+import PoliticaPrivacidadePage from "./pages/PoliticaPrivacidade"
+
 import HomePage from "./pages/Home";
 /*
 import PoliticaPrivacidadePage from "./pages/PoliticaPrivacidade";
@@ -34,9 +36,9 @@ function AppRouter() {
       <ScrollToHash />
         <Routes>
           <Route path="/" element={<HomePage />} />
-          {/*
+          
           <Route path="/politica-de-privacidade" element={<PoliticaPrivacidadePage />}/>
-          <Route path="/contato/" element={<ContatoPage />}/>
+          {/*<Route path="/contato/" element={<ContatoPage />}/>
           
           <Route path="/para-voce" element={<ParaVocePage />} />
           <Route path="/eventos" element={<EventosPage />} />
