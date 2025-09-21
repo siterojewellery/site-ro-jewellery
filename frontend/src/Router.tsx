@@ -19,12 +19,11 @@ import CarrinhoPage from "./pages/compra/Carrinho";
 import InformacoesEntregaPage from "./pages/checkout/InformacoesEntrega";
 import InformacoesContatoPage from "./pages/checkout/InformacoesContato";
 import ConfirmacaoCompraPage from "./pages/checkout/ConfirmacaoCompra";
-
+*/
 import PagamentoErroPage from "./pages/pagamento/PagamentoErro";
 import PagamentoSucessoPage from "./pages/pagamento/PagamentoSucesso";
 import PagamentoPendentePage from "./pages/pagamento/PagamentoPendente";
 import PagamentoRecusadoPage from "./pages/pagamento/PagamentoRecusado";
-*/
 
 function AppRouter() {
   return (
@@ -48,12 +47,12 @@ function AppRouter() {
           <Route path="/checkout/informacoes-de-entrega/" element={<InformacoesEntregaPage />}/>
           <Route path="/checkout/informacoes-de-contato/" element={<InformacoesContatoPage />}/>
           <Route path="/checkout/confirmacao-da-compra/" element={<ConfirmacaoCompraPage />}/>
-
+          */}
           <Route path="/pagamento/erro" element={<PagamentoErroPage />}/>
           <Route path="/pagamento/sucesso" element={<PagamentoSucessoPage />}/>
           <Route path="/pagamento/pendente" element={<PagamentoPendentePage />}/>
           <Route path="/pagamento/recusado" element={<PagamentoRecusadoPage />}/>
-          */}
+          
           <Route path="*" element={<PaginaNaoEncontradaPage />} />
         </Routes>     
     </Router>
