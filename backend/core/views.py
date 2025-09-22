@@ -1,7 +1,8 @@
-# Views v8.0.0
+# Views v9.2.0
 
 from rest_framework import viewsets, generics, status
 from rest_framework.response import Response
+from rest_framework.permissions import AllowAny
 
 from rest_framework.decorators import action
 from django.db.models import Count, Q
@@ -17,8 +18,6 @@ from .serializers import (
     PedidoReadOnlySerializer,
 )
 
-from .permissions import HasAPIKey
-
 #======================================================================
 # ViewSets para Recursos Padrão
 #======================================================================
@@ -31,7 +30,7 @@ class LojaViewSet(viewsets.ReadOnlyModelViewSet):
     """
     queryset = Loja.objects.prefetch_related('endereco_set').select_related('contatoloja__contato').all()
     serializer_class = LojaPublicSerializer
-    permission_classes = [HasAPIKey]
+    permission_classes = [AllowAny]
     lookup_field = 'id'
 
 class CategoriaViewSet(viewsets.ReadOnlyModelViewSet):
@@ -43,7 +42,7 @@ class CategoriaViewSet(viewsets.ReadOnlyModelViewSet):
     """
     queryset = Categoria.objects.select_related('loja').prefetch_related('imagens').all()
     serializer_class = CategoriaListSerializer
-    permission_classes = [HasAPIKey]
+    permission_classes = [AllowAny]
     lookup_field = 'id'
 
     @action(detail=False, methods=['get'], url_path='top/(?P<n>[0-9]+)')
@@ -80,7 +79,7 @@ class ProdutoViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Produto.objects.prefetch_related(
         'categorias', 'imagens', 'detalheproduto_set', 'tamanhoproduto_set__tamanho'
     ).all()
-    permission_classes = [HasAPIKey]
+    permission_classes = [AllowAny]
     lookup_field = 'id'
 
     def get_queryset(self):
@@ -158,14 +157,10 @@ class ProdutoViewSet(viewsets.ReadOnlyModelViewSet):
         serializer = ProdutoListSerializer(produtos_relacionados, many=True, context={'request': request})
         return Response(serializer.data)
 
-#======================================================================
-# Views Manuais para Endpoints Customizados (CONTINUAM IGUAIS)
-#======================================================================
-
 class CotarFreteView(generics.GenericAPIView):
     """ View para receber um CEP e ID do produto e retornar as opções de frete. """
     serializer_class = FreteQuoteSerializer
-    permission_classes = [HasAPIKey]
+    permission_classes = [AllowAny]
     def post(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -174,7 +169,7 @@ class CotarFreteView(generics.GenericAPIView):
 class PedidoCreateView(generics.CreateAPIView):
     """ View para criar um novo pedido. """
     serializer_class = PedidoCreateSerializer
-    permission_classes = [HasAPIKey]
+    permission_classes = [AllowAny]
     queryset = Pedido.objects.none()
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)

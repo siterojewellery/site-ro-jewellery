@@ -66,9 +66,6 @@ INSTALLED_APPS = [
 ]
 
 REST_FRAMEWORK = {
-    'DEFAULT_PERMISSION_CLASSES': [
-        'core.permissions.HasAPIKey',
-    ]
 }
 
 JAZZMIN_SETTINGS = {
