@@ -1,4 +1,4 @@
-import apiClient from './api/apiClient';
+import { apiClient } from './api/apiClient';
 import { Categoria, UUID } from './interfaces/apiInterfaces';
 
 export const getCategorias = async (): Promise<{ data: Categoria[] }> => {

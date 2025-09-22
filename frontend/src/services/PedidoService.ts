@@ -1,4 +1,4 @@
-import apiClient from './api/apiClient';
+import { apiClient } from './api/apiClient';
 import { PedidoCreateInput, PedidoCreated } from './interfaces/apiInterfaces';
 
 export const createPedido = async (data: PedidoCreateInput): Promise<{ data: PedidoCreated }> => {

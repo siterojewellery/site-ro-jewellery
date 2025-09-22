@@ -1,4 +1,4 @@
-import apiClient from './api/apiClient';
+import { apiClient } from './api/apiClient';
 import { ProdutoListItem, ProdutoDetail } from './interfaces/apiInterfaces';
 
 interface ProdutoQueryParams {

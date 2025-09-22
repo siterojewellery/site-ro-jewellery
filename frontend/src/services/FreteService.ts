@@ -1,4 +1,4 @@
-import apiClient from './api/apiClient';
+import { apiClient } from './api/apiClient';
 import { FreteQuoteInput, FreteOption } from './interfaces/apiInterfaces';
 
 export const cotarFrete = async (data: FreteQuoteInput): Promise<{ data: FreteOption[] }> => {

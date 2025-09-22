@@ -16,7 +16,6 @@ except Exception:
 
 ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', '127.0.0.1,localhost').split(',')
 ADMIN_DOMAIN = os.getenv('ADMIN_DOMAIN', 'admin.localhost')
-API_DOMAIN = os.getenv('API_DOMAIN', 'api.localhost')
 FRONTEND_DOMAIN = os.getenv('FRONTEND_DOMAIN', 'localhost:5173')
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
@@ -65,9 +64,6 @@ INSTALLED_APPS = [
     'corsheaders',
 ]
 
-REST_FRAMEWORK = {
-}
-
 JAZZMIN_SETTINGS = {
     "site_title": "Rô Jewellery Admin",
     "site_header": "Rô Jewellery Admin",
@@ -85,6 +81,7 @@ JAZZMIN_UI_TWEAKS = {
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'core.middleware.SubdomainURLConfMiddleware',
+    'core.middleware.APIKeyMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -93,6 +90,13 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [],
+    'DEFAULT_PERMISSION_CLASSES': [
+        'core.permissions.RequestTokenPermission',
+    ],
+}
 
 def _origins_for(domain: str):
     if not domain:
@@ -106,24 +110,32 @@ CORS_ALLOW_ALL_ORIGINS = DEBUG is True
 if not CORS_ALLOW_ALL_ORIGINS:
     # Inclui o FRONTEND_DOMAIN (pode ter porta, ex.: compilerhub.store:82)
     _allowed = set()
-    for d in [FRONTEND_DOMAIN, API_DOMAIN, 'localhost:5173', '127.0.0.1:5173']:
+    for d in [FRONTEND_DOMAIN, 'localhost:5173', '127.0.0.1:5173']:
         for o in _origins_for(d):
             _allowed.add(o)
     CORS_ALLOWED_ORIGINS = sorted(_allowed)
 else:
     CORS_ALLOWED_ORIGINS = []
 
-CORS_ALLOWED_HEADERS = [
-    'accept',
-    'accept-encoding',
-    'authorization',
+CORS_ALLOW_CREDENTIALS = True
+
+CORS_ALLOW_HEADERS = [
     'content-type',
-    'x-api-key',
     'x-csrftoken',
-    'x-requested-with',
+]
+
+
+CORS_ALLOW_METHODS = [
+    'GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'
 ]
 
 ROOT_URLCONF = 'backend.urls'
+
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SECURE = True  # Apenas HTTPS
+SESSION_COOKIE_SAMESITE = 'Lax'  # Ou 'Strict' para maior segurança
+CSRF_COOKIE_SECURE = True
+CSRF_COOKIE_HTTPONLY = False # CSRF precisa ser acessível no frontend
 
 TEMPLATES = [
     {

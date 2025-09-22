@@ -1,8 +1,8 @@
-# CoreUrls v6.1.0
-
+# CoreUrls v7.2.0
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 from .views import (
+    InitAPIView,
     LojaViewSet,
     CategoriaViewSet,
     ProdutoViewSet,
@@ -17,6 +17,7 @@ router.register(r'produtos', ProdutoViewSet, basename='produto')
 
 urlpatterns = [
     path('', include(router.urls)),
+    path('init/', InitAPIView.as_view(), name='init'),
     path('cotar-frete/', CotarFreteView.as_view(), name='cotar-frete'),
     path('pedidos/', PedidoCreateView.as_view(), name='pedido-create'),
 ]
