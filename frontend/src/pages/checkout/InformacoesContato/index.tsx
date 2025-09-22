@@ -4,38 +4,43 @@ import { useCheckout } from "../../../context/CheckoutContext";
 import CheckoutLayout from "../_layout/CheckoutLayout";
 import { Contato } from "../../../services/interfaces/apiInterfaces";
 import { maskCPF, maskTelefone } from "../../../utils/masks";
+import { useEffect } from "react";
 
 export default function InformacoesContatoPage() {
   const navigate = useNavigate();
   const { saveContato, contatoCliente } = useCheckout();
-  const { register, handleSubmit, formState: { errors }, setValue } = useForm<Contato>({
-    defaultValues: contatoCliente || {}
+  const { register, handleSubmit, formState: { errors }, setValue, watch } = useForm<Contato>({
+    // Carrega os valores já salvos (e aplica a máscara para exibição)
+    defaultValues: contatoCliente ? {
+      ...contatoCliente,
+      cpf: maskCPF(contatoCliente.cpf),
+      whatsapp: maskTelefone(contatoCliente.whatsapp)
+    } : {}
   });
 
   const onSubmit = (data: Contato) => {
-    // Remove as máscaras antes de salvar/enviar
-    const dataLimpa = {
-      ...data,
-      cpf: data.cpf.replace(/\D/g, ''),
-      whatsapp: data.whatsapp.replace(/\D/g, ''),
-    };
-    saveContato(dataLimpa);
+    saveContato(data);
     navigate("/checkout/confirmacao-da-compra");
   };
 
-  const handleCpfChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setValue('cpf', maskCPF(e.target.value));
-  };
+  // Observa os campos em tempo real para aplicar a máscara enquanto o usuário digita
+  const cpfValue = watch('cpf');
+  const whatsappValue = watch('whatsapp');
 
-  const handleTelefoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setValue('whatsapp', maskTelefone(e.target.value));
-  };
+  useEffect(() => {
+    setValue('cpf', maskCPF(cpfValue));
+  }, [cpfValue, setValue]);
+
+  useEffect(() => {
+    setValue('whatsapp', maskTelefone(whatsappValue));
+  }, [whatsappValue, setValue]);
 
   return (
     <CheckoutLayout>
       <div className="bg-white p-8 rounded-lg shadow-md">
         <h1 className="text-3xl font-BodoniMT mb-6 text-petroleo">Informações de Contato</h1>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          {/* Campos de Nome e Sobrenome */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label htmlFor="nome" className="block text-sm font-semibold mb-1">Nome</label>
@@ -48,6 +53,7 @@ export default function InformacoesContatoPage() {
               {errors.sobrenome && <p className="text-red-500 text-xs mt-1">{errors.sobrenome.message}</p>}
             </div>
           </div>
+          {/* Campo de CPF */}
           <div>
             <label htmlFor="cpf" className="block text-sm font-semibold mb-1">CPF</label>
             <input 
@@ -57,12 +63,12 @@ export default function InformacoesContatoPage() {
               })} 
               id="cpf" 
               className="w-full p-2 border rounded-md"
-              onChange={handleCpfChange}
-              maxLength={14}
               placeholder="000.000.000-00"
+              maxLength={14}
             />
             {errors.cpf && <p className="text-red-500 text-xs mt-1">{errors.cpf.message}</p>}
           </div>
+          {/* Campo de Email */}
            <div>
             <label htmlFor="email" className="block text-sm font-semibold mb-1">E-mail</label>
             <input 
@@ -80,6 +86,7 @@ export default function InformacoesContatoPage() {
             />
             {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email.message}</p>}
           </div>
+          {/* Campo de WhatsApp */}
            <div>
             <label htmlFor="whatsapp" className="block text-sm font-semibold mb-1">WhatsApp</label>
             <input 
@@ -89,9 +96,8 @@ export default function InformacoesContatoPage() {
               })} 
               id="whatsapp" 
               className="w-full p-2 border rounded-md"
-              onChange={handleTelefoneChange}
-              maxLength={15}
               placeholder="(00) 00000-0000"
+              maxLength={15}
             />
             {errors.whatsapp && <p className="text-red-500 text-xs mt-1">{errors.whatsapp.message}</p>}
           </div>

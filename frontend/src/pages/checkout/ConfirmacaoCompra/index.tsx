@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { useCart } from "../../../context/CartContext";
 import { useCheckout } from "../../../context/CheckoutContext";
 import { cotarFrete } from "../../../services/FreteService";
 import { createPedido } from "../../../services/PedidoService";
 import { FreteOption, PedidoCreateInput } from "../../../services/interfaces/apiInterfaces";
 import CheckoutLayout from "../_layout/CheckoutLayout";
-import { Loader2, AlertCircle } from "lucide-react";
+import { Loader2, AlertCircle, Truck } from "lucide-react";
 
 const formatBRL = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
@@ -27,10 +27,10 @@ export default function ConfirmacaoCompraPage() {
         cep_destino: enderecoEntrega.cep.replace(/\D/g, ''),
         itens: cartItems.map(item => ({ produto_id: item.produto.id, quantidade: item.quantidade }))
       }).then(({ data }) => {
-        const validas = data.filter(opt => opt.name && opt.price);
+        const validas = data.filter(opt => opt.name && opt.price != null && !isNaN(parseFloat(opt.price)));
         setOpcoesFrete(validas);
         if (validas.length > 0) {
-          setFreteSelecionado(validas[0]); // Pré-seleciona a primeira opção
+          setFreteSelecionado(validas[0]);
         } else {
           setFreteError("Nenhuma opção de frete encontrada para o seu endereço.");
         }
@@ -39,19 +39,27 @@ export default function ConfirmacaoCompraPage() {
       }).finally(() => {
         setLoadingFrete(false);
       });
+    } else {
+        setLoadingFrete(false);
+        setFreteError("Endereço de entrega não informado para calcular o frete.");
     }
   }, [enderecoEntrega?.cep, cartItems]);
 
   const handlePagar = async () => {
     if (!freteSelecionado || !enderecoEntrega || !contatoCliente) {
-      alert("Todos os dados são necessários para continuar.");
+      alert("Dados de contato, entrega e frete são obrigatórios.");
       return;
     }
     setLoadingPagamento(true);
 
+    // --- CORREÇÃO DOS TIPOS DE DADOS ---
     const pedidoData: PedidoCreateInput = {
       contato_cliente: contatoCliente,
-      endereco_entrega: enderecoEntrega,
+      endereco_entrega: {
+        ...enderecoEntrega,
+        numero: Number(enderecoEntrega.numero), // Garante que 'numero' seja um número
+        complemento: enderecoEntrega.complemento || null,
+      },
       itens: cartItems.map(item => ({
         tamanho_id: item.tamanho.id,
         quantidade: item.quantidade
@@ -59,11 +67,11 @@ export default function ConfirmacaoCompraPage() {
       frete_escolhido: {
         transportadora: freteSelecionado.name,
         servico_id: freteSelecionado.id,
-        preco_frete: freteSelecionado.price,
+        preco_frete: freteSelecionado.price, // Envia como string, conforme a API espera
         entrega_estimada_dias: freteSelecionado.delivery_time,
       }
     };
-
+    
     try {
       const { data } = await createPedido(pedidoData);
       clearCart();
@@ -81,41 +89,48 @@ export default function ConfirmacaoCompraPage() {
 
   return (
     <CheckoutLayout>
-      <div className="bg-white p-8 rounded-lg shadow-md">
+      <div className="bg-white p-6 md:p-8 rounded-lg shadow-md">
         <h1 className="text-3xl font-BodoniMT mb-6">Confirmação e Pagamento</h1>
         
-        {/* Sumário */}
+        {/* Sumário dos Itens */}
         <div className="space-y-4 border-b pb-4 mb-4">
+            <h2 className="text-xl font-BodoniMT text-petroleo">Itens no carrinho</h2>
             {cartItems.map(item => (
                 <div key={item.tamanho.id} className="flex justify-between items-center text-sm">
-                    <span>{item.quantidade}x {item.produto.nome} (Aro {item.tamanho.tamanho.valor})</span>
-                    <span className="font-semibold">{formatBRL(parseFloat(item.produto.preco) * item.quantidade)}</span>
+                    <span className="pr-4">{item.quantidade}x {item.produto.nome} (Aro {item.tamanho.tamanho.valor})</span>
+                    <span className="font-semibold whitespace-nowrap">{formatBRL(parseFloat(item.produto.preco) * item.quantidade)}</span>
                 </div>
             ))}
         </div>
 
         {/* Frete */}
-        <h2 className="text-xl font-BodoniMT mt-6 mb-4">Selecione o Frete</h2>
-        {loadingFrete && <div className="flex items-center gap-2"><Loader2 className="animate-spin" /> Calculando...</div>}
-        {freteError && <div className="flex items-center gap-2 text-red-600"><AlertCircle/> {freteError}</div>}
-        <div className="space-y-2">
-          {opcoesFrete.map(opcao => (
-            <label key={opcao.id} className="flex items-center justify-between p-3 border rounded-md cursor-pointer has-[:checked]:bg-champanheClaro/50 has-[:checked]:border-douradoFosco">
-              <div className="flex items-center gap-2">
-                <input type="radio" name="frete" value={opcao.id} checked={freteSelecionado?.id === opcao.id} onChange={() => setFreteSelecionado(opcao)} className="h-4 w-4"/>
-                <span>{opcao.name} ({opcao.delivery_time} dias)</span>
-              </div>
-              <span className="font-semibold">{formatBRL(parseFloat(opcao.price))}</span>
-            </label>
-          ))}
+        <div className="border-b pb-4 mb-4">
+          <h2 className="text-xl font-BodoniMT mb-4">Selecione o Frete</h2>
+          {loadingFrete && <div className="flex items-center gap-2 text-petroleo/80"><Loader2 className="animate-spin" /> Calculando frete...</div>}
+          {freteError && <div className="flex items-center gap-2 text-red-600"><AlertCircle/> {freteError}</div>}
+          <div className="space-y-2">
+            {opcoesFrete.map(opcao => (
+              <label key={opcao.id} className="flex items-center justify-between p-3 border rounded-md cursor-pointer has-[:checked]:bg-champanheClaro/50 has-[:checked]:border-douradoFosco transition-all">
+                <div className="flex items-center gap-3">
+                  <input type="radio" name="frete" value={opcao.id} checked={freteSelecionado?.id === opcao.id} onChange={() => setFreteSelecionado(opcao)} className="h-4 w-4 accent-douradoFosco"/>
+                  <Truck size={20} className="text-petroleo/70"/>
+                  <div className="flex flex-col">
+                    <span className="font-semibold">{opcao.name}</span>
+                    <span className="text-xs text-petroleo/70">Entrega em até {opcao.delivery_time} dias úteis</span>
+                  </div>
+                </div>
+                <span className="font-semibold">{formatBRL(parseFloat(opcao.price))}</span>
+              </label>
+            ))}
+          </div>
         </div>
         
-        <div className="flex justify-between font-bold text-2xl mt-6 border-t pt-4">
+        <div className="flex justify-between font-bold text-2xl mt-6">
             <span>Total</span>
             <span>{formatBRL(totalFinal)}</span>
         </div>
 
-        <button onClick={handlePagar} disabled={loadingPagamento || !freteSelecionado} className="w-full mt-6 py-3 bg-petroleo text-white font-bold rounded-lg hover:bg-douradoFosco disabled:bg-petroleo/50">
+        <button onClick={handlePagar} disabled={loadingPagamento || !freteSelecionado} className="w-full mt-6 py-3 bg-petroleo text-white font-bold rounded-lg hover:bg-douradoFosco disabled:bg-petroleo/50 disabled:cursor-not-allowed">
           {loadingPagamento ? <Loader2 className="animate-spin mx-auto" /> : "Pagar com Mercado Pago"}
         </button>
       </div>

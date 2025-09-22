@@ -8,6 +8,7 @@ import { UFS_BRASIL } from "../../../utils/constants";
 import { Loader2 } from "lucide-react";
 import { useEffect, useState, useCallback } from "react";
 
+// Hook customizado para encapsular a lógica do CEP
 const useCep = (cep: string, setValue: UseFormSetValue<Endereco>) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -64,7 +65,7 @@ export default function InformacoesEntregaPage() {
       .replace(/\D/g, '')
       .replace(/(\d{5})(\d)/, '$1-$2')
       .substring(0, 9);
-    setValue('cep', maskedValue);
+    setValue('cep', maskedValue, { shouldValidate: true });
   };
 
   return (
@@ -77,7 +78,7 @@ export default function InformacoesEntregaPage() {
             <label htmlFor="cep" className="block text-sm font-semibold mb-1">CEP</label>
             <div className="relative">
               <input 
-                {...register("cep", { required: "CEP é obrigatório", minLength: 9, maxLength: 9 })} 
+                {...register("cep", { required: "CEP é obrigatório", minLength: { value: 9, message: "CEP incompleto" } })} 
                 id="cep" 
                 placeholder="00000-000"
                 className="w-full p-2 border rounded-md"
@@ -92,7 +93,7 @@ export default function InformacoesEntregaPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="md:col-span-2">
               <label htmlFor="logradouro" className="block text-sm font-semibold mb-1">Logradouro</label>
-              <input {...register("logradouro", { required: "Logradouro é obrigatório" })} id="logradouro" className="w-full p-2 border rounded-md bg-gray-50" readOnly />
+              <input {...register("logradouro", { required: "Logradouro é obrigatório" })} id="logradouro" className="w-full p-2 border rounded-md" />
               {errors.logradouro && <p className="text-red-500 text-xs mt-1">{errors.logradouro.message}</p>}
             </div>
             <div>
@@ -110,12 +111,12 @@ export default function InformacoesEntregaPage() {
           <div className="grid grid-cols-1 md:grid-cols-[2fr_2fr_1fr] gap-4">
             <div>
                 <label htmlFor="bairro" className="block text-sm font-semibold mb-1">Bairro</label>
-                <input {...register("bairro", { required: "Bairro é obrigatório" })} id="bairro" className="w-full p-2 border rounded-md bg-gray-50" readOnly />
+                <input {...register("bairro", { required: "Bairro é obrigatório" })} id="bairro" className="w-full p-2 border rounded-md" />
                 {errors.bairro && <p className="text-red-500 text-xs mt-1">{errors.bairro.message}</p>}
             </div>
             <div>
                 <label htmlFor="cidade" className="block text-sm font-semibold mb-1">Cidade</label>
-                <input {...register("cidade", { required: "Cidade é obrigatória" })} id="cidade" className="w-full p-2 border rounded-md bg-gray-50" readOnly />
+                <input {...register("cidade", { required: "Cidade é obrigatória" })} id="cidade" className="w-full p-2 border rounded-md" />
                 {errors.cidade && <p className="text-red-500 text-xs mt-1">{errors.cidade.message}</p>}
             </div>
             <div>
@@ -123,8 +124,7 @@ export default function InformacoesEntregaPage() {
                 <select 
                     {...register("uf", { required: "UF é obrigatório" })} 
                     id="uf" 
-                    className="w-full p-2 border rounded-md bg-gray-50"
-                    disabled
+                    className="w-full p-2 border rounded-md"
                 >
                     <option value="">--</option>
                     {UFS_BRASIL.map(uf => <option key={uf} value={uf}>{uf}</option>)}

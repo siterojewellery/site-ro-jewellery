@@ -22,8 +22,8 @@ export interface ContatoLoja {
 export interface Endereco {
   cep: string;
   logradouro: string;
-  numero: string;
-  complemento: string | null;
+  numero: number;
+  complemento?: string | null;
   bairro: string;
   cidade: string;
   uf: string;
