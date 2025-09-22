@@ -5,6 +5,7 @@ import { useApi } from "../../../hooks/UseApi";
 import { getProdutoById, getProdutosRelacionados } from "../../../services/ProdutoService";
 import { ProdutoDetail, ProdutoListItem } from "../../../services/interfaces/apiInterfaces";
 import { slugify } from "../../../utils/slugify";
+import { useCart } from "../../../context/CartContext"; 
 
 // Components
 import Header from "../../../components/ui/Header";
@@ -49,6 +50,7 @@ export default function ProdutoPage() {
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [previewImageUrl, setPreviewImageUrl] = useState('');
   const [selectedTamanho, setSelectedTamanho] = useState<string | null>(null);
+  const { addToCart } = useCart();
 
   const { data: produto, loading, error } = useApi<ProdutoDetail>(getProdutoById, id);
   const { data: relacionados, loading: loadingRelacionados } = useDependentApi(getProdutosRelacionados, id);
@@ -71,6 +73,18 @@ export default function ProdutoPage() {
   const precoFormatado = !isNaN(precoNum) ? `R$ ${precoNum.toFixed(2).replace('.', ',')}` : 'Preço a consultar';
   
   const categoriaPrincipal = produto.categorias?.[0];
+
+  const handleAddToCart = () => {
+    if (!selectedTamanho) {
+      alert("Por favor, selecione um tamanho.");
+      return;
+    }
+    const tamanhoSelecionado = produto.tamanhos.find(t => t.id === selectedTamanho);
+    if (tamanhoSelecionado) {
+      addToCart(produto, tamanhoSelecionado, quantidade);
+      alert(`${produto.nome} foi adicionado ao carrinho!`); // Feedback simples
+    }
+  };
 
   return (
     <>
@@ -183,7 +197,9 @@ export default function ProdutoPage() {
                     <Plus size={16} />
                   </button>
                 </div>
-                <button className="w-full py-3 bg-petroleo text-brancoPerola font-bold rounded-lg hover:bg-douradoFosco transition-colors flex items-center justify-center gap-2">
+                <button 
+                  onClick={handleAddToCart}
+                  className="w-full py-3 bg-petroleo text-brancoPerola font-bold rounded-lg hover:bg-douradoFosco transition-colors flex items-center justify-center gap-2">
                   <ShoppingCart size={20} />
                   Adicionar ao Carrinho
                 </button>

@@ -1,8 +1,12 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { useCheckout } from "./context/CheckoutContext";
+import { ReactElement } from "react";
+
 import ScrollToTop from "./ScrollToTop";
 import ScrollToHash from "./ScrollToHash";
 
 import PaginaNaoEncontradaPage from "./pages/PaginaNaoEncontrada";
+import PaginaAcessoNegado from "./pages/PaginaAcessoNegado";
 
 import HomePage from "./pages/Home";
 import PoliticaPrivacidadePage from "./pages/PoliticaPrivacidade";
@@ -14,17 +18,26 @@ import SobreNosPage from "./pages/informacoes/SobreNos";
 
 import JoiasPage from "./pages/compra/Joias";
 import ProdutoPage from "./pages/compra/Produto";
-/*
 import CarrinhoPage from "./pages/compra/Carrinho";
 
 import InformacoesEntregaPage from "./pages/checkout/InformacoesEntrega";
 import InformacoesContatoPage from "./pages/checkout/InformacoesContato";
 import ConfirmacaoCompraPage from "./pages/checkout/ConfirmacaoCompra";
-*/
+
 import PagamentoErroPage from "./pages/pagamento/PagamentoErro";
 import PagamentoSucessoPage from "./pages/pagamento/PagamentoSucesso";
 import PagamentoPendentePage from "./pages/pagamento/PagamentoPendente";
 import PagamentoRecusadoPage from "./pages/pagamento/PagamentoRecusado";
+
+const ProtectedCheckoutRoute = ({ children, step }: { children: ReactElement, step: 'entrega' | 'contato' | 'pagamento' }) => {
+    const { allowedStep } = useCheckout();
+    const stepOrder = { 'carrinho': 0, 'entrega': 1, 'contato': 2, 'pagamento': 3 };
+
+    if (stepOrder[allowedStep] >= stepOrder[step]) {
+        return children;
+    }
+    return <PaginaAcessoNegado />;
+};
 
 function AppRouter() {
   return (
@@ -43,12 +56,18 @@ function AppRouter() {
           
           <Route path="/joias" element={<JoiasPage />} />
           <Route path="/produto/:id" element={<ProdutoPage />} />
-          {/*<Route path="/carrinho/" element={<CarrinhoPage />}/>
+          <Route path="/carrinho/" element={<CarrinhoPage />}/>
           
-          <Route path="/checkout/informacoes-de-entrega/" element={<InformacoesEntregaPage />}/>
-          <Route path="/checkout/informacoes-de-contato/" element={<InformacoesContatoPage />}/>
-          <Route path="/checkout/confirmacao-da-compra/" element={<ConfirmacaoCompraPage />}/>
-          */}
+          <Route path="/checkout/informacoes-de-entrega/" element={
+            <ProtectedCheckoutRoute step="entrega"><InformacoesEntregaPage /></ProtectedCheckoutRoute>
+          }/>
+          <Route path="/checkout/informacoes-de-contato/" element={
+            <ProtectedCheckoutRoute step="contato"><InformacoesContatoPage /></ProtectedCheckoutRoute>
+          }/>
+          <Route path="/checkout/confirmacao-da-compra/" element={
+            <ProtectedCheckoutRoute step="pagamento"><ConfirmacaoCompraPage /></ProtectedCheckoutRoute>
+          }/>
+          
           <Route path="/pagamento/erro" element={<PagamentoErroPage />}/>
           <Route path="/pagamento/sucesso" element={<PagamentoSucessoPage />}/>
           <Route path="/pagamento/pendente" element={<PagamentoPendentePage />}/>
