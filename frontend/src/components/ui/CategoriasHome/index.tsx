@@ -6,16 +6,20 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useApi } from "../../../hooks/UseApi";
 import { getTopCategorias } from "../../../services/CategoriaService";
 import { Categoria } from "../../../services/interfaces/apiInterfaces";
+import { slugify } from "../../../utils/slugify"; // Importando o utilitário de slug
 
-// Importação dos estilos do Swiper
+// Estilos do Swiper
 import "swiper/css";
 import "swiper/css/navigation";
 
 // Componente para um item individual da categoria
 const CategoriaItem = ({ categoria }: { categoria: Categoria }) => {
+  // CORREÇÃO: Usa o slugify para criar a URL amigável
+  const categoriaSlug = slugify(categoria.nome_categoria);
+
   return (
     <Link
-      to={`/joias?categoriaId=${categoria.id}`}
+      to={`/joias?categoria=${categoriaSlug}`}
       className="flex flex-col items-center group text-center"
     >
       <div className="w-full max-w-[280px] aspect-square bg-brancoPerola overflow-hidden rounded-lg shadow-sm group-hover:scale-105 group-hover:shadow-lg transition-all duration-300">
@@ -35,14 +39,14 @@ const CategoriaItem = ({ categoria }: { categoria: Categoria }) => {
 
 // Componente principal do carrossel de categorias
 export default function CategoriasHome() {
-  const { data: topCategorias, loading, error } = useApi<Categoria[]>(getTopCategorias, 5); // Busca o TOP 5
+  // CORREÇÃO: Busca o TOP 6 categorias
+  const { data: topCategorias, loading, error } = useApi<Categoria[]>(getTopCategorias, 6);
 
   if (loading) {
     return <section className="w-full py-12 text-center"><p>Carregando categorias...</p></section>;
   }
 
   if (error || !topCategorias || topCategorias.length === 0) {
-    // Não renderiza nada se houver erro ou não vierem categorias
     return null;
   }
 
@@ -63,7 +67,7 @@ export default function CategoriasHome() {
             1024: { slidesPerView: 4 },
             1280: { slidesPerView: 5 },
           }}
-          className="!pb-4" // Adiciona padding-bottom para a paginação não cortar o texto
+          className="!pb-4"
         >
           {topCategorias.map((cat) => (
             <SwiperSlide key={cat.id}>
@@ -71,7 +75,6 @@ export default function CategoriasHome() {
             </SwiperSlide>
           ))}
           
-          {/* Card estático para "Todas as Categorias" */}
           <SwiperSlide>
             <Link
               to="/joias"
@@ -84,7 +87,6 @@ export default function CategoriasHome() {
           </SwiperSlide>
         </Swiper>
         
-        {/* Botões de Navegação Customizados */}
         <button className="swiper-button-prev-custom absolute top-[40%] -translate-y-1/2 -left-4 md:-left-8 z-10 p-2 bg-brancoPerola/80 rounded-full shadow-md hover:bg-brancoPerola transition-colors">
           <ChevronLeft className="text-petroleo" />
         </button>

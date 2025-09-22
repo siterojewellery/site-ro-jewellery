@@ -1,3 +1,4 @@
+// frontend/src/context/CheckoutContext.tsx
 import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import { Endereco, Contato } from '../../services/interfaces/apiInterfaces';
 
@@ -9,6 +10,8 @@ interface CheckoutContextType {
   saveEndereco: (data: Endereco) => void;
   saveContato: (data: Contato) => void;
   allowedStep: CheckoutStep;
+  startCheckout: () => void; // <-- Nova função
+  resetCheckout: () => void;
 }
 
 const CheckoutContext = createContext<CheckoutContextType | undefined>(undefined);
@@ -37,16 +40,27 @@ export function CheckoutProvider({ children }: { children: ReactNode }) {
 
   const saveEndereco = (data: Endereco) => {
     setEnderecoEntrega(data);
-    setAllowedStep('contato'); // Permite o próximo passo
+    setAllowedStep('contato');
   };
 
   const saveContato = (data: Contato) => {
     setContatoCliente(data);
-    setAllowedStep('pagamento'); // Permite o próximo passo
+    setAllowedStep('pagamento');
+  };
+  
+  const startCheckout = () => {
+    setAllowedStep('entrega');
   };
 
+  const resetCheckout = () => {
+    setAllowedStep('carrinho');
+    setEnderecoEntrega(null);
+    setContatoCliente(null);
+    localStorage.removeItem('checkout_step');
+  }
+
   return (
-    <CheckoutContext.Provider value={{ enderecoEntrega, contatoCliente, saveEndereco, saveContato, allowedStep }}>
+    <CheckoutContext.Provider value={{ enderecoEntrega, contatoCliente, saveEndereco, saveContato, allowedStep, startCheckout, resetCheckout }}>
       {children}
     </CheckoutContext.Provider>
   );

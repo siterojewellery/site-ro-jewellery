@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../../../context/CartContext";
+import { useCheckout } from "../../../context/CheckoutContext";
 import { CircleMinus, CirclePlus, ShoppingCart, Trash2 } from "lucide-react";
 
 // Components
@@ -13,12 +14,12 @@ const formatBRL = (n: number) => n.toLocaleString("pt-BR", { style: "currency", 
 
 export default function CarrinhoPage() {
   const { cartItems, updateQuantity, removeFromCart, clearCart, getCartTotal } = useCart();
+  const { startCheckout } = useCheckout();
   const navigate = useNavigate();
 
   const handleCheckout = () => {
-    // Futuramente, redirecionar para a página de checkout
-    alert("Redirecionando para o checkout!");
-    // navigate("/checkout/informacoes-de-entrega");
+    startCheckout();
+    navigate("/checkout/informacoes-de-entrega");
   };
 
   const isEmpty = cartItems.length === 0;

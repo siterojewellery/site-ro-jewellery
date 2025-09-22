@@ -1,5 +1,4 @@
-//TODO
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCart } from "../../../context/CartContext";
 import { useCheckout } from "../../../context/CheckoutContext";
@@ -7,59 +6,116 @@ import { cotarFrete } from "../../../services/FreteService";
 import { createPedido } from "../../../services/PedidoService";
 import { FreteOption, PedidoCreateInput } from "../../../services/interfaces/apiInterfaces";
 import CheckoutLayout from "../_layout/CheckoutLayout";
-import { Loader2 } from "lucide-react";
+import { Loader2, AlertCircle } from "lucide-react";
+
+const formatBRL = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 export default function ConfirmacaoCompraPage() {
   const navigate = useNavigate();
   const { cartItems, getCartTotal, clearCart } = useCart();
-  const { enderecoEntrega, contatoCliente } = useCheckout();
+  const { enderecoEntrega, contatoCliente, resetCheckout } = useCheckout();
 
   const [opcoesFrete, setOpcoesFrete] = useState<FreteOption[]>([]);
   const [freteSelecionado, setFreteSelecionado] = useState<FreteOption | null>(null);
   const [loadingFrete, setLoadingFrete] = useState(true);
+  const [freteError, setFreteError] = useState<string | null>(null);
   const [loadingPagamento, setLoadingPagamento] = useState(false);
 
-  // ... (Efeito para buscar frete assim que a página carrega)
+  useEffect(() => {
+    if (enderecoEntrega?.cep && cartItems.length > 0) {
+      cotarFrete({
+        cep_destino: enderecoEntrega.cep.replace(/\D/g, ''),
+        itens: cartItems.map(item => ({ produto_id: item.produto.id, quantidade: item.quantidade }))
+      }).then(({ data }) => {
+        const validas = data.filter(opt => opt.name && opt.price);
+        setOpcoesFrete(validas);
+        if (validas.length > 0) {
+          setFreteSelecionado(validas[0]); // Pré-seleciona a primeira opção
+        } else {
+          setFreteError("Nenhuma opção de frete encontrada para o seu endereço.");
+        }
+      }).catch(() => {
+        setFreteError("Não foi possível calcular o frete. Tente novamente.");
+      }).finally(() => {
+        setLoadingFrete(false);
+      });
+    }
+  }, [enderecoEntrega?.cep, cartItems]);
 
   const handlePagar = async () => {
     if (!freteSelecionado || !enderecoEntrega || !contatoCliente) {
-      alert("Por favor, selecione uma opção de frete.");
+      alert("Todos os dados são necessários para continuar.");
       return;
     }
     setLoadingPagamento(true);
 
     const pedidoData: PedidoCreateInput = {
-        // ... Montar o objeto do pedido com os dados dos contextos (TODO)
+      contato_cliente: contatoCliente,
+      endereco_entrega: enderecoEntrega,
+      itens: cartItems.map(item => ({
+        tamanho_id: item.tamanho.id,
+        quantidade: item.quantidade
+      })),
+      frete_escolhido: {
+        transportadora: freteSelecionado.name,
+        servico_id: freteSelecionado.id,
+        preco_frete: freteSelecionado.price,
+        entrega_estimada_dias: freteSelecionado.delivery_time,
+      }
     };
 
     try {
       const { data } = await createPedido(pedidoData);
-      window.location.href = data.url_pagamento; // Redireciona para o Mercado Pago
       clearCart();
+      resetCheckout();
+      window.location.href = data.url_pagamento;
     } catch (error) {
       console.error("Erro ao criar pedido:", error);
       navigate("/pagamento/erro");
     }
   };
 
-  const totalFinal = getCartTotal() + (freteSelecionado ? parseFloat(freteSelecionado.price) : 0);
+  const totalCarrinho = getCartTotal();
+  const precoFrete = freteSelecionado ? parseFloat(freteSelecionado.price) : 0;
+  const totalFinal = totalCarrinho + precoFrete;
 
   return (
     <CheckoutLayout>
       <div className="bg-white p-8 rounded-lg shadow-md">
         <h1 className="text-3xl font-BodoniMT mb-6">Confirmação e Pagamento</h1>
-        {/* ... (Exibir sumário do pedido, endereço, contato) (TODO) ... */}
         
-        {/* Seção de Frete */}
-        <h2 className="text-xl font-BodoniMT mt-6 mb-4">Selecione o Frete</h2>
-        {loadingFrete && <Loader2 className="animate-spin" />}
-        {/* ... (Mapear opcoesFrete e criar inputs de rádio) (TODO) ... */}
-        
-        <div className="text-right font-bold text-2xl mt-6">
-            Total: {totalFinal.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+        {/* Sumário */}
+        <div className="space-y-4 border-b pb-4 mb-4">
+            {cartItems.map(item => (
+                <div key={item.tamanho.id} className="flex justify-between items-center text-sm">
+                    <span>{item.quantidade}x {item.produto.nome} (Aro {item.tamanho.tamanho.valor})</span>
+                    <span className="font-semibold">{formatBRL(parseFloat(item.produto.preco) * item.quantidade)}</span>
+                </div>
+            ))}
         </div>
 
-        <button onClick={handlePagar} disabled={loadingPagamento} className="w-full mt-4 py-3 bg-petroleo text-white font-bold rounded-lg hover:bg-douradoFosco">
+        {/* Frete */}
+        <h2 className="text-xl font-BodoniMT mt-6 mb-4">Selecione o Frete</h2>
+        {loadingFrete && <div className="flex items-center gap-2"><Loader2 className="animate-spin" /> Calculando...</div>}
+        {freteError && <div className="flex items-center gap-2 text-red-600"><AlertCircle/> {freteError}</div>}
+        <div className="space-y-2">
+          {opcoesFrete.map(opcao => (
+            <label key={opcao.id} className="flex items-center justify-between p-3 border rounded-md cursor-pointer has-[:checked]:bg-champanheClaro/50 has-[:checked]:border-douradoFosco">
+              <div className="flex items-center gap-2">
+                <input type="radio" name="frete" value={opcao.id} checked={freteSelecionado?.id === opcao.id} onChange={() => setFreteSelecionado(opcao)} className="h-4 w-4"/>
+                <span>{opcao.name} ({opcao.delivery_time} dias)</span>
+              </div>
+              <span className="font-semibold">{formatBRL(parseFloat(opcao.price))}</span>
+            </label>
+          ))}
+        </div>
+        
+        <div className="flex justify-between font-bold text-2xl mt-6 border-t pt-4">
+            <span>Total</span>
+            <span>{formatBRL(totalFinal)}</span>
+        </div>
+
+        <button onClick={handlePagar} disabled={loadingPagamento || !freteSelecionado} className="w-full mt-6 py-3 bg-petroleo text-white font-bold rounded-lg hover:bg-douradoFosco disabled:bg-petroleo/50">
           {loadingPagamento ? <Loader2 className="animate-spin mx-auto" /> : "Pagar com Mercado Pago"}
         </button>
       </div>
