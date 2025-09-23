@@ -1,13 +1,31 @@
-from rest_framework.permissions import BasePermission
+from rest_framework.permissions import BasePermission, SAFE_METHODS
 from .utils.tokens import validate_request_token
-from django.conf import settings
 
 class RequestTokenPermission(BasePermission):
+    """
+    Permissão customizada que valida o 'request_token' recebido via cookie.
+    
+    - Permite o acesso a /api/init/ para obter o token inicial.
+    - Para todas as outras rotas, verifica se um 'request_token' válido existe nos cookies.
+    - Isso fornece uma camada de segurança básica contra bots simples,
+      enquanto permite que o frontend acesse os dados necessários.
+    - A proteção contra CSRF para requisições 'unsafe' (POST, PUT) é 
+      gerenciada pelo middleware do Django e pelo header X-CSRFToken.
+    """
+    message = 'Você não tem permissão para executar essa ação.'
+
     def has_permission(self, request, view):
+        # A rota /api/init/ é sempre permitida para obter o token inicial.
         if request.path.startswith('/api/init/'):
             return True
-        token = request.headers.get('X-Request-Token')
+
+        # CORREÇÃO: Lê o token diretamente dos cookies enviados pelo navegador.
+        token = request.COOKIES.get('request_token')
+        
+        # Se o token não existir ou não for válido no cache, a permissão é negada.
         if not token or not validate_request_token(token):
             return False
-        api_key = request.META.get('HTTP_X_API_KEY')
-        return api_key == settings.API_KEY
+
+        # Se o token for válido, a permissão é concedida.
+        # A proteção para POST/PUT (criar pedido, etc.) será feita pelo CSRFToken do Django.
+        return True

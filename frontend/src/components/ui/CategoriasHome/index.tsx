@@ -46,6 +46,11 @@ export default function CategoriasHome() {
     return <section className="w-full py-12 text-center"><p>Carregando categorias...</p></section>;
   }
 
+  if (error || !Array.isArray(topCategorias)) {
+    console.error("Erro ao carregar categorias ou formato de dados inválido.", error, topCategorias);
+    return null;
+  }
+
   if (error || !topCategorias || topCategorias.length === 0) {
     return null;
   }

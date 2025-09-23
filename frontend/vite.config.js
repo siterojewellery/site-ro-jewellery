@@ -21,12 +21,5 @@ export default defineConfig({
     },
   },
   envPrefix: ['VITE_'],
-  build: {
-        minify: 'terser',
-        terserOptions: {
-            mangle: true,
-            compress: true,
-        },
-    },
   allowedHosts: ['compilerhub.store']
 })

@@ -17,17 +17,28 @@ const apiClient: AxiosInstance = axios.create({
 // Função para inicializar o token e obter o CSRF token
 async function initializeApiClient(): Promise<void> {
   try {
-    // Obtém o CSRF token primeiro
-    const csrfResponse = await axios.get(`${API_URL}init/`, { withCredentials: true });
-    const csrfToken = csrfResponse.headers['set-cookie']?.find(cookie => cookie.includes('csrftoken'))?.split(';')[0]?.split('=')[1];
-    if (csrfToken) {
-      apiClient.defaults.headers['X-CSRFToken'] = csrfToken;
+    await apiClient.get('/init/');
+    console.log('API Client inicializado com sucesso.');
+    function getCookie(name: string): string | null {
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    return decodeURIComponent(cookie.substring(name.length + 1));
+                }
+            }
+        }
+        return null;
     }
-    // Chama /api/init/ para definir o cookie request_token
-    await apiClient.get('init/');
-    console.log('Token inicializado com sucesso');
+
+    const csrfToken = getCookie('csrftoken');
+    if (csrfToken) {
+      apiClient.defaults.headers.common['X-CSRFToken'] = csrfToken;
+    }
+
   } catch (error) {
-    console.error('Erro ao inicializar o token:', error);
+    console.error('Erro ao inicializar o API Client:', error);
     throw error;
   }
 }
