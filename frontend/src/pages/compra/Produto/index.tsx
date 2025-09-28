@@ -27,6 +27,8 @@ import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/thumbs";
 
+import HTTPToHTTTS from "../../../utils/https";
+
 // Hook customizado para chamadas de API dependentes
 function useDependentApi<T>(apiFunc: (id: string) => Promise<{ data: T }>, id?: string) {
   const [data, setData] = useState<T | null>(null);
@@ -155,7 +157,7 @@ export default function ProdutoPage() {
               >
                 {produto.imagens.map((img, index) => (
                   <SwiperSlide key={index} onClick={() => handleImageClick(img.imagem)}>
-                    <img src={img.imagem} alt={`${produto.nome} - imagem ${index + 1}`} className="w-full h-full object-cover" />
+                    <img src={HTTPToHTTTS(img.imagem)} alt={`${produto.nome} - imagem ${index + 1}`} className="w-full h-full object-cover" />
                   </SwiperSlide>
                 ))}
               </Swiper>
@@ -172,7 +174,7 @@ export default function ProdutoPage() {
               >
                 {produto.imagens.map((img, index) => (
                   <SwiperSlide key={index} className="cursor-pointer rounded-md overflow-hidden opacity-60 transition-all border-2 border-transparent">
-                    <img src={img.imagem} alt={`Thumbnail ${index + 1}`} className="w-full h-full object-cover" />
+                    <img src={HTTPToHTTTS(img.imagem)} alt={`Thumbnail ${index + 1}`} className="w-full h-full object-cover" />
                   </SwiperSlide>
                 ))}
               </Swiper>

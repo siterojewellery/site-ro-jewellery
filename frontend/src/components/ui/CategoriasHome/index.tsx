@@ -11,6 +11,8 @@ import { slugify } from "../../../utils/slugify";
 import "swiper/css";
 import "swiper/css/navigation";
 
+import HTTPToHTTTS from "../../../utils/https";
+
 // Componente para um item individual da categoria
 const CategoriaItem = ({ categoria }: { categoria: Categoria }) => {
   const categoriaSlug = slugify(categoria.nome_categoria);
@@ -22,7 +24,7 @@ const CategoriaItem = ({ categoria }: { categoria: Categoria }) => {
     >
       <div className="w-full max-w-[280px] aspect-square bg-brancoPerola overflow-hidden rounded-lg shadow-sm group-hover:scale-105 group-hover:shadow-lg transition-all duration-300">
         <img
-          src={categoria.primeiro_thumbnail || categoria.primeira_imagem || '/placeholder.svg'}
+          src={HTTPToHTTTS(categoria.primeiro_thumbnail || categoria.primeira_imagem) || '/placeholder.svg'}
           alt={categoria.nome_categoria}
           className="w-full h-full object-cover"
           loading="lazy"
@@ -59,6 +61,7 @@ export default function CategoriasHome() {
           modules={[Navigation]}
           spaceBetween={30}
           slidesPerView={1}
+          loop={false}
           navigation={{
             nextEl: '.swiper-button-next-custom',
             prevEl: '.swiper-button-prev-custom',

@@ -24,6 +24,7 @@ export default function EventosHome() {
                 src="/banner-eventos.webp"
                 alt="Banner de eventos da joalheria com pessoas em um ambiente de exposição"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-in-out"
+                fetchPriority="high"
               />
               <div className="absolute inset-0 bg-black/40"></div>
 

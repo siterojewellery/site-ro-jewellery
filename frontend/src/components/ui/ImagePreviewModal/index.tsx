@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { X } from "lucide-react";
+import HTTPToHTTTS from "../../../utils/https";
 
 interface ImagePreviewModalProps {
   isOpen: boolean;
@@ -45,7 +46,7 @@ export default function ImagePreviewModal({ isOpen, onClose, imageUrl }: ImagePr
         onClick={(e) => e.stopPropagation()}
       >
         <img 
-          src={imageUrl} 
+          src={HTTPToHTTTS(imageUrl)} 
           alt="Preview da joia" 
           className="w-full h-full object-contain"
         />

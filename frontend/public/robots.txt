@@ -1,0 +1,14 @@
+# Permitir que todos os robôs de busca acessem o site
+User-agent: *
+
+# Páginas que não devem ser indexadas
+Disallow: /carrinho/
+Disallow: /checkout/
+Disallow: /pagamento/
+Disallow: /api/
+Disallow: /admin/
+
+# Permitir o rastreamento de todas as outras páginas
+Allow: /
+
+Sitemap: https://compilerhub.store/sitemap.xml

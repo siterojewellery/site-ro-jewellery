@@ -10,6 +10,8 @@ import PreFooter from "../../../components/ui/PreFooter";
 import WhatsApp from "../../../components/ui/WhatsApp";
 import Cookies from "../../../components/ui/Cookies";
 
+import HTTPToHTTTS from "../../../utils/https";
+
 const formatBRL = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 export default function CarrinhoPage() {
@@ -52,7 +54,7 @@ export default function CarrinhoPage() {
                   
                   return (
                     <div key={`${item.produto.id}-${item.tamanho.id}`} className="flex flex-col md:flex-row gap-4 bg-white p-4 rounded-lg shadow-sm">
-                      <img src={item.produto.imagens[0]?.imagem || '/placeholder.svg'} alt={item.produto.nome} className="w-full md:w-28 h-28 object-cover rounded-md" />
+                      <img src={HTTPToHTTTS(item.produto.imagens[0]?.imagem) || '/placeholder.svg'} alt={item.produto.nome} className="w-full md:w-28 h-28 object-cover rounded-md" />
                       
                       <div className="flex-grow">
                         <p className="font-bold text-lg">{item.produto.nome}</p>

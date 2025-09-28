@@ -18,7 +18,6 @@ const apiClient: AxiosInstance = axios.create({
 async function initializeApiClient(): Promise<void> {
   try {
     await apiClient.get('/init/');
-    console.log('API Client inicializado com sucesso.');
     function getCookie(name: string): string | null {
         if (document.cookie && document.cookie !== '') {
             const cookies = document.cookie.split(';');

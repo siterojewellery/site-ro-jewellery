@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { ProdutoListItem } from "../../../services/interfaces/apiInterfaces";
+import HTTPToHTTTS from "../../../utils/https";
 
 const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 const PLACEHOLDER = '/placeholder.svg';
@@ -27,7 +28,7 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
     >
       <div className="w-full aspect-3/2 overflow-hidden bg-[#f1efe9]">
         <img 
-          src={normalizeImageUrl(produto.primeiro_thumbnail || produto.primeira_imagem)} 
+          src={HTTPToHTTTS(normalizeImageUrl(produto.primeiro_thumbnail || produto.primeira_imagem))} 
           alt={produto.nome} 
           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110" 
           loading="lazy" 

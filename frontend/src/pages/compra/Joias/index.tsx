@@ -5,6 +5,7 @@ import { getProdutos } from "../../../services/ProdutoService";
 import { getCategorias, getTopCategorias } from "../../../services/CategoriaService";
 import { ProdutoListItem, Categoria } from "../../../services/interfaces/apiInterfaces";
 import { slugify } from "../../../utils/slugify";
+
 import Header from "../../../components/ui/Header";
 import Footer from "../../../components/ui/Footer";
 import PreFooter from "../../../components/ui/PreFooter";
@@ -12,6 +13,8 @@ import WhatsApp from "../../../components/ui/WhatsApp";
 import Cookies from "../../../components/ui/Cookies";
 import Filtros from "../../../components/ui/Filtros";
 import FiltroProdutos from "../../../components/ui/FiltroProdutos";
+
+import HTTPToHTTTS from "../../../utils/https";
 
 const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 const PLACEHOLDER = '/placeholder.svg';
@@ -209,7 +212,7 @@ export default function JoiasPage() {
               return (
                 <Link key={produto.id} to={`/produto/${produto.id}`} className="bg-brancoPerola font-MontserratRegular overflow-hidden transform transition-all duration-300 rounded-md hover:rounded-xl hover:scale-105 hover:shadow-xl border border-transparent hover:border-douradoFosco">
                   <div className="w-full aspect-square sm:aspect-[4/3] md:h-64 overflow-hidden bg-[#f1efe9]">
-                    <img src={normalizeImageUrl(produto.primeiro_thumbnail || produto.primeira_imagem)} alt={produto.nome} className="w-full h-full object-cover" loading="lazy" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = PLACEHOLDER; }} />
+                    <img src={HTTPToHTTTS(normalizeImageUrl(produto.primeiro_thumbnail || produto.primeira_imagem))} alt={produto.nome} className="w-full h-full object-cover" loading="lazy" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = PLACEHOLDER; }} />
                   </div>
                   <div className="p-3 sm:p-4 text-left">
                     <h2 className="text-[0.95rem] sm:text-lg font-semibold line-clamp-2">{produto.nome}</h2>

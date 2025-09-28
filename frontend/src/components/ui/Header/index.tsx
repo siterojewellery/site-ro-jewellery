@@ -117,6 +117,7 @@ export default function Header() {
                  {isSearchVisible ? (
                   <div className="relative">
                     <input
+                      name="principal-searchbar"
                       type="search"
                       placeholder="Buscar..."
                       value={query}
@@ -175,6 +176,7 @@ export default function Header() {
 
             <div className="relative w-full mx-auto">
               <input
+                name='compact-searchbar'
                 type="search"
                 placeholder="Encontre a sua joia"
                 value={query}

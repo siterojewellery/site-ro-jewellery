@@ -20,7 +20,6 @@ export function useApi<T>(apiFunc: ApiFunc<T>, ...params: any[]): UseApiReturn<T
         
         // Se o cache ainda for válido, use-o e encerre
         if (Date.now() - timestamp < CACHE_TTL) {
-          console.log(`[Cache] HIT para a chave: ${cacheKey}`);
           setData(cachedData);
           setLoading(false);
           return;
@@ -31,7 +30,6 @@ export function useApi<T>(apiFunc: ApiFunc<T>, ...params: any[]): UseApiReturn<T
     }
 
     // 2. Se não houver cache válido, buscar na API
-    console.log(`[Cache] MISS para a chave: ${cacheKey}. Buscando da API...`);
     setLoading(true);
     try {
       const response = await apiFunc(...params);

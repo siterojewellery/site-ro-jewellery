@@ -19,21 +19,21 @@ html, body { scroll-behavior: smooth; }
 }
 @font-face {
   font-family: 'RoxboroughCFBold';
-  src: url('./assets/RoxboroughCF-Bold.woff') format('woff');
+  src: url('./assets/fonts/RoxboroughCF-Bold.woff') format('woff');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: 'Montserrat';
-  src: url('./assets/fonts/Montserrat-Regular.woff') format('woff');
+  src: url('./assets/fonts/Montserrat-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: 'BodoniMT';
-  src: url('./assets/fonts/Bodoni-MT.woff') format('woff');
+  src: url('./assets/fonts/Bodoni-MT.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
