@@ -6,6 +6,7 @@ from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 from django.db import models
 import os
+import subprocess
 
 from django.core.validators import MinLengthValidator, MinValueValidator, RegexValidator
 from .utils.validations import CPFValidator
@@ -309,6 +310,7 @@ class ItemPedido(BaseModel):
 class Imagem(BaseModel):
     titulo = models.CharField(max_length=128, blank=True, verbose_name='Título')
     imagem = models.ImageField(upload_to='images/')
+    thumbnail = models.ImageField(upload_to='images/thumbnails/', blank=True, null=True)
     
     _original_imagem_name = None
 
@@ -347,13 +349,26 @@ class Imagem(BaseModel):
                 buffer = BytesIO()
                 img.save(buffer, format='webp', quality=85)
                 self.imagem.save(novo_nome, ContentFile(buffer.getvalue()), save=False)
+                # Thumbnail
+                buffer.seek(0)
+                thumbnail_buffer = BytesIO()
+                process = subprocess.run(
+                    ['magick', '-', '-resize', 'x294', '-quality', '20', 'webp:-'],
+                    input=buffer.read(),
+                    capture_output=True,
+                    check=True
+                )
+                thumbnail_buffer.write(process.stdout)
+                thumbnail_name = f"{id_unico}_thumbnail.webp"
+                self.thumbnail.save(thumbnail_name, ContentFile(thumbnail_buffer.getvalue()), save=False)
+
                 print(f"Imagem salva como: {novo_nome}")
             except Exception as e:
                 print(f"Erro ao processar a imagem: {e}")
                 try:
                     with self.imagem.open('rb') as f:
                         self.imagem.save(novo_nome, ContentFile(f.read()), save=False)
-                    print(f"Imagem original salva como: {novo_nome}")
+                    print(f"Imagem original salva como: {novo_nome}, sem thumbnail")
                 except Exception as e2:
                     print(f"Erro ao salvar imagem original: {e2}")
                     raise
@@ -364,11 +379,18 @@ class Imagem(BaseModel):
             if default_storage.exists(arquivo_antigo):
                 print(f"Excluindo imagem antiga: {arquivo_antigo}")
                 default_storage.delete(arquivo_antigo)
+            thumbnail_antigo_path = arquivo_antigo.replace('images/', 'images/thumbnails/').replace('.webp', '_thumbnail.webp')
+            if default_storage.exists(thumbnail_antigo_path):
+                print(f"Excluindo thumbnail antiga: {thumbnail_antigo_path}")
+                default_storage.delete(thumbnail_antigo_path)
 
     def delete(self, *args, **kwargs):
         if self.imagem:
             if default_storage.exists(self.imagem.name):
                 default_storage.delete(self.imagem.name)
+        if self.thumbnail:
+            if default_storage.exists(self.thumbnail.name):
+                default_storage.delete(self.thumbnail.name)
         super().delete(*args, **kwargs)
 
 class ImagemProduto(Imagem):

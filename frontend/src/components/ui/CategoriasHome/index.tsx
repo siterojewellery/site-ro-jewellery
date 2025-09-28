@@ -24,7 +24,7 @@ const CategoriaItem = ({ categoria }: { categoria: Categoria }) => {
     >
       <div className="w-full max-w-[280px] aspect-square bg-brancoPerola overflow-hidden rounded-lg shadow-sm group-hover:scale-105 group-hover:shadow-lg transition-all duration-300">
         <img
-          src={categoria.primeira_imagem || '/placeholder.svg'}
+          src={categoria.primeiro_thumbnail || categoria.primeira_imagem || '/placeholder.svg'}
           alt={categoria.nome_categoria}
           className="w-full h-full object-cover"
           loading="lazy"

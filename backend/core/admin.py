@@ -8,7 +8,7 @@ from django.shortcuts import redirect
 
 from django.conf import settings
 from django.template.response import TemplateResponse
-import requests # Você precisará instalar: pip install requests
+import requests
 import json
 
 from .models import (
@@ -38,6 +38,7 @@ class ImagemProdutoInline(admin.TabularInline):
     model = ImagemProduto
     extra = 1
     readonly_fields = ('preview_da_imagem_inline',)
+    exclude=('thumbnail',)
 
     @admin.display(description='Preview')
     def preview_da_imagem_inline(self, obj):
@@ -49,6 +50,7 @@ class ImagemCategoriaInline(admin.TabularInline):
     model = ImagemCategoria
     extra = 1
     readonly_fields = ('preview_da_imagem_inline',)
+    exclude=('thumbnail',)
 
     @admin.display(description='Preview')
     def preview_da_imagem_inline(self, obj):

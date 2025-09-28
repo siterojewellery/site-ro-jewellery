@@ -47,10 +47,12 @@ export interface Categoria {
   nome_plural: string;
   loja: LojaNested;
   primeira_imagem: string | null; // URL ou null
+  primeiro_thumbnail: string | null
 }
 
 export interface ImagemProduto {
   imagem: string; // URL
+  thumbnail: string; // URL
 }
 
 export interface DetalheProduto {
@@ -74,6 +76,7 @@ export interface ProdutoListItem {
   preco: string;
   categorias: CategoriaNested[];
   primeira_imagem: string | null; // URL ou null
+  primeiro_thumbnail: string | null; // URL ou null
 }
 
 export interface ProdutoDetail {

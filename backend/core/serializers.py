@@ -22,13 +22,13 @@ class ImagemProdutoSerializer(serializers.ModelSerializer):
     """ Serializer simples para retornar a URL da imagem de um produto. """
     class Meta:
         model = ImagemProduto
-        fields = ['imagem']
+        fields = ['imagem', 'thumbnail']
 
 class ImagemCategoriaSerializer(serializers.ModelSerializer):
     """ Serializer simples para retornar a URL da imagem de uma categoria. """
     class Meta:
         model = ImagemCategoria
-        fields = ['imagem']
+        fields = ['imagem', 'thumbnail']
 
 class LojaNestedSerializer(serializers.ModelSerializer):
     """ Representação aninhada e simples de uma Loja. """
@@ -94,9 +94,11 @@ class CategoriaListSerializer(serializers.ModelSerializer):
     """ Serializer para a lista de categorias, com dados da loja aninhados e a primeira imagem. """
     loja = LojaNestedSerializer(read_only=True)
     primeira_imagem = serializers.SerializerMethodField()
+    primeiro_thumbnail = serializers.SerializerMethodField()
+    
     class Meta:
         model = Categoria
-        fields = ['id', 'nome_categoria', 'nome_plural', 'loja', 'primeira_imagem']
+        fields = ['id', 'nome_categoria', 'nome_plural', 'loja', 'primeira_imagem', 'primeiro_thumbnail']
 
     def get_primeira_imagem(self, obj):
         primeira_imagem_obj = obj.imagens.first()
@@ -106,14 +108,23 @@ class CategoriaListSerializer(serializers.ModelSerializer):
             return request.build_absolute_uri(primeira_imagem_obj.imagem.url) if request else primeira_imagem_obj.imagem.url
         return None
 
+    def get_primeiro_thumbnail(self, obj):
+        primeira_imagem_obj = obj.imagens.first()
+        if primeira_imagem_obj and primeira_imagem_obj.thumbnail:
+            request = self.context.get('request')
+            return request.build_absolute_uri(primeira_imagem_obj.thumbnail.url) if request else primeira_imagem_obj.thumbnail.url
+        return self.get_primeira_imagem(obj) # Fallback para a imagem principal
+
 #== Endpoints: /produtos E /categorias/{id} ==#
 class ProdutoListSerializer(serializers.ModelSerializer):
     """ Serializer reduzido para listas de produtos. """
     categorias = CategoriaNestedSerializer(many=True, read_only=True)
     primeira_imagem = serializers.SerializerMethodField()
+    primeiro_thumbnail = serializers.SerializerMethodField()
+
     class Meta:
         model = Produto
-        fields = ['id', 'nome', 'preco', 'categorias', 'primeira_imagem']
+        fields = ['id', 'nome', 'preco', 'categorias', 'primeira_imagem', 'primeiro_thumbnail']
 
     def get_primeira_imagem(self, obj):
         primeira_imagem_obj = obj.imagens.first()
@@ -121,6 +132,13 @@ class ProdutoListSerializer(serializers.ModelSerializer):
             request = self.context.get('request')
             return request.build_absolute_uri(primeira_imagem_obj.imagem.url) if request else primeira_imagem_obj.imagem.url
         return None
+
+    def get_primeiro_thumbnail(self, obj):
+        primeira_imagem_obj = obj.imagens.first()
+        if primeira_imagem_obj and primeira_imagem_obj.thumbnail:
+            request = self.context.get('request')
+            return request.build_absolute_uri(primeira_imagem_obj.thumbnail.url) if request else primeira_imagem_obj.thumbnail.url
+        return self.get_primeira_imagem(obj) # Fallback para a imagem principal
 
 #== Endpoint: /produtos/{id} ==#
 class ProdutoDetailSerializer(serializers.ModelSerializer):

@@ -27,7 +27,7 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
     >
       <div className="w-full aspect-3/2 overflow-hidden bg-[#f1efe9]">
         <img 
-          src={normalizeImageUrl(produto.primeira_imagem)} 
+          src={normalizeImageUrl(produto.primeiro_thumbnail || produto.primeira_imagem)} 
           alt={produto.nome} 
           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110" 
           loading="lazy" 
