@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { ApiFunc, UseApiReturn } from "./interfaces/UseApiInterfaces";
+import { ensureInitialized } from "../services/api/apiClient";
 
 // Define quanto tempo o cache é válido (em milissegundos). 10 minutos = 600000
 const CACHE_TTL = 10 * 60 * 1000;
@@ -12,7 +13,16 @@ export function useApi<T>(apiFunc: ApiFunc<T>, ...params: any[]): UseApiReturn<T
   const [error, setError] = useState<Error | null>(null);
 
   const fetchData = useCallback(async () => {
-    // 1. Tentar ler do cache primeiro
+    // 0. Espere a inicialização da API antes de qualquer outra coisa
+    try {
+      await ensureInitialized();
+    } catch (initError) {
+      console.error("Falha na inicialização da API, cancelando fetch.", initError);
+      setError(initError as Error);
+      setLoading(false);
+      return; // Não continue se a inicialização falhar
+    }
+    // 1. Tentar ler do cache
     try {
       const cachedItem = localStorage.getItem(cacheKey);
       if (cachedItem) {

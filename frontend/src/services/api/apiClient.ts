@@ -14,6 +14,8 @@ const apiClient: AxiosInstance = axios.create({
   withCredentials: true,
 } as AxiosRequestConfig);
 
+let initializationPromise: Promise<void> | null = null;
+
 // Função para inicializar o token e obter o CSRF token
 async function initializeApiClient(): Promise<void> {
   try {
@@ -42,4 +44,11 @@ async function initializeApiClient(): Promise<void> {
   }
 }
 
-export { apiClient, initializeApiClient };
+const ensureInitialized = (): Promise<void> => {
+  if (!initializationPromise) {
+    initializationPromise = initializeApiClient();
+  }
+  return initializationPromise;
+};
+
+export { apiClient, ensureInitialized };
