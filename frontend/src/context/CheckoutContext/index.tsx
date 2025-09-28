@@ -1,4 +1,3 @@
-// frontend/src/context/CheckoutContext.tsx
 import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import { Endereco, Contato } from '../../services/interfaces/apiInterfaces';
 
@@ -10,7 +9,7 @@ interface CheckoutContextType {
   saveEndereco: (data: Endereco) => void;
   saveContato: (data: Contato) => void;
   allowedStep: CheckoutStep;
-  startCheckout: () => void; // <-- Nova função
+  startCheckout: () => void;
   resetCheckout: () => void;
 }
 

@@ -1,3 +1,5 @@
+# PopulateInitialData v3.4.12
+
 from django.db import migrations
 import os
 import csv
@@ -128,13 +130,11 @@ def popular_dados(apps, schema_editor):
                         with open(caminho_imagem, 'rb') as f:
                             id_unico = str(uuid.uuid4())
                             
-                            # Processa a imagem principal
                             img = PILImage.open(f).convert('RGB')
                             buffer_principal = BytesIO()
                             img.save(buffer_principal, format='webp', quality=85)
                             imagem_principal_file = ContentFile(buffer_principal.getvalue(), name=f"{id_unico}.webp")
 
-                            # Processa o thumbnail
                             buffer_principal.seek(0)
                             process = subprocess.run(
                                 ['magick', '-', '-resize', 'x294', '-quality', '20', 'webp:-'],

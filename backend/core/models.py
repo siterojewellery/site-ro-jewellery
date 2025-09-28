@@ -1,4 +1,4 @@
-# Database v16.3.1
+# Database v17.0.1
 import uuid
 from io import BytesIO
 from PIL import Image as PILImage
@@ -349,7 +349,7 @@ class Imagem(BaseModel):
                 buffer = BytesIO()
                 img.save(buffer, format='webp', quality=85)
                 self.imagem.save(novo_nome, ContentFile(buffer.getvalue()), save=False)
-                # Thumbnail
+
                 buffer.seek(0)
                 thumbnail_buffer = BytesIO()
                 process = subprocess.run(

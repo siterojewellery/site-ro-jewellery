@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import AppRouter from "./Router";
 import { CartProvider } from "./context/CartContext";
 import { CheckoutProvider } from "./context/CheckoutContext";
-import { apiClient, initializeApiClient } from './services/api/apiClient';
+import { initializeApiClient } from './services/api/apiClient';
 
 export default function App() {
   const [isInitialized, setIsInitialized] = useState<boolean>(false);

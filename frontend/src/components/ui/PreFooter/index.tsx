@@ -62,6 +62,7 @@ export default function PreFooter() {
 
   return (
     <section className="bg-brancoPerola text-petroleo w-full font-MontserratRegular" aria-labelledby="prefooter-title">
+      {/* Botão Voltar ao Topo */}
       <div className="relative container mx-auto px-4 h-10">
         <div className="absolute left-4 right-4 top-1/2 h-px bg-petroleo/20" />
         <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
@@ -76,7 +77,7 @@ export default function PreFooter() {
         </div>
       </div>
 
-      {/* Flexbox*/}
+      {/* Flexbox */}
       <div className="container mx-auto px-4 pb-8 pt-8">
         <div className="flex flex-wrap justify-center md:justify-between gap-y-8 gap-x-4 text-center md:text-left">
           <LinkList title="Explorar" items={explorar} />

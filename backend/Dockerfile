@@ -17,7 +17,7 @@ RUN apk add --no-cache \
     postgresql-dev \
     imagemagick
 
-COPY requirements.prod.txt ./requirements.txt
+COPY requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir gunicorn -r requirements.txt
 
 COPY . .

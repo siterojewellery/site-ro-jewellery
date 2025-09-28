@@ -1,7 +1,7 @@
-import { useState, KeyboardEvent } from "react";
+import { useState, KeyboardEvent, useEffect } from "react";
 import { Loader2, Truck } from "lucide-react";
 import { cotarFrete } from "../../../services/FreteService";
-import { FreteOption, UUID } from "../../../services/interfaces/apiInterfaces";
+import { FreteOption, UUID, Endereco } from "../../../services/interfaces/apiInterfaces";
 
 interface CalculadoraFreteProps {
   produtoId: UUID;
@@ -13,6 +13,17 @@ export default function CalculadoraFrete({ produtoId, quantidade }: CalculadoraF
   const [opcoesFrete, setOpcoesFrete] = useState<FreteOption[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    // Tenta carregar o CEP salvo no localStorage ao iniciar
+    try {
+      const savedEndereco = localStorage.getItem("roalves_endereco_cep");
+      if (savedEndereco) {
+        const endereco: Endereco = JSON.parse(savedEndereco);
+        if (endereco.cep) setCep(endereco.cep);
+      }
+    } catch (e) { console.error("Falha ao ler CEP do localStorage", e); }
+  }, []);
 
   const handleCotarFrete = async () => {
     const cepLimpo = cep.replace(/\D/g, '');

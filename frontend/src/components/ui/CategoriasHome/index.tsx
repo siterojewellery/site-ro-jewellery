@@ -6,15 +6,13 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useApi } from "../../../hooks/UseApi";
 import { getTopCategorias } from "../../../services/CategoriaService";
 import { Categoria } from "../../../services/interfaces/apiInterfaces";
-import { slugify } from "../../../utils/slugify"; // Importando o utilitário de slug
+import { slugify } from "../../../utils/slugify";
 
-// Estilos do Swiper
 import "swiper/css";
 import "swiper/css/navigation";
 
 // Componente para um item individual da categoria
 const CategoriaItem = ({ categoria }: { categoria: Categoria }) => {
-  // CORREÇÃO: Usa o slugify para criar a URL amigável
   const categoriaSlug = slugify(categoria.nome_categoria);
 
   return (
@@ -39,7 +37,6 @@ const CategoriaItem = ({ categoria }: { categoria: Categoria }) => {
 
 // Componente principal do carrossel de categorias
 export default function CategoriasHome() {
-  // CORREÇÃO: Busca o TOP 6 categorias
   const { data: topCategorias, loading, error } = useApi<Categoria[]>(getTopCategorias, 6);
 
   if (loading) {

@@ -1,7 +1,7 @@
 from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-## Loading Environment Variables
+## Carregando Variáveis de Ambiente
 import os
 import ast
 
@@ -26,7 +26,7 @@ SESSION_COOKIE_SECURE = True
 CSRF_TRUSTED_ORIGINS = [
     f"https://{ADMIN_DOMAIN}",
     f"https://{FRONTEND_DOMAIN}",
-    f"http://{FRONTEND_DOMAIN}",
+#     f"http://{FRONTEND_DOMAIN}",
 ]
 
 """Chaves de API/Integrações"""
@@ -45,10 +45,11 @@ POSTGRES_PASSWORD = os.getenv('POSTGRES_PASSWORD')
 POSTGRES_HOST = os.getenv('POSTGRES_HOST')
 POSTGRES_PORT = os.getenv('POSTGRES_PORT')
 
+# Para o Mercado Pago
 FRONTEND_BASE_URL = os.getenv('FRONTEND_BASE_URL', 'http://localhost:5173')
 
 
-## Application definition
+## Definição da aplicação
 
 INSTALLED_APPS = [
     'jazzmin',

@@ -27,7 +27,7 @@ export default function EventosHome() {
               />
               <div className="absolute inset-0 bg-black/40"></div>
 
-              {/* --- CONTEÚDO DE TEXTO SOBREPOSTO (CORRIGIDO) --- */}
+              {/* --- CONTEÚDO DE TEXTO SOBREPOSTO --- */}
               <div className="absolute inset-0 flex flex-col md:flex-row justify-center md:justify-between items-center p-6 md:p-10 lg:p-16 text-white">
                 
                 <div className="text-left md:text-center">

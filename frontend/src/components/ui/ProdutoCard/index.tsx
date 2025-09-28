@@ -35,7 +35,6 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
         />
       </div>
       <div className="p-3 sm:p-4 text-left">
-        {/* --- ALTERAÇÃO AQUI --- */}
         <h3 className="text-[0.95rem] sm:text-lg font-semibold whitespace-nowrap overflow-hidden text-ellipsis">
           {produto.nome}
         </h3>

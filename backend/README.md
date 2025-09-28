@@ -8,21 +8,50 @@ Todas as rotas da API são prefixadas com `/api/`. A URL base para o ambiente de
 
 `http://127.0.0.1:8000/api/`
 
-## Autenticação
+## Autenticação e Segurança
 
-Atualmente, os endpoints de leitura (GET) e de criação de pedido/cotação de frete são públicos e não requerem autenticação.
+A API utiliza um fluxo de permissão baseado em cookies para proteger os endpoints contra acesso não autorizado por bots simples, combinado com a proteção CSRF padrão do Django para operações de escrita.
 
----
+O fluxo para um cliente (frontend) é o seguinte:
+
+1.  **Inicialização:** Antes de fazer qualquer outra requisição, o cliente **deve** fazer uma chamada `GET` para o endpoint `/api/init/`.
+2.  **Recebimento de Cookies:** Essa chamada inicial retornará dois cookies importantes:
+      * `request_token`: Um token de sessão personalizado, com validade de 1 hora, que autoriza requisições de leitura (GET) aos outros endpoints.
+      * `csrftoken`: O token padrão do Django para proteção contra Cross-Site Request Forgery.
+3.  **Requisições Subsequentes:** O navegador irá anexar automaticamente os cookies `request_token` e `csrftoken` em todas as chamadas futuras para a API.
+      * Para requisições "seguras" (GET), a presença de um `request_token` válido é suficiente.
+      * Para requisições "inseguras" (POST, PUT, etc.), o cliente deve também enviar o valor do `csrftoken` no cabeçalho `X-CSRFToken`.
+
+-----
 
 ## Endpoints da API
 
-### 1. Lojas
+### 1\. Inicialização
 
-#### `GET /lojas/`
+#### `GET /api/init/`
+
+Inicializa a sessão segura, gerando e retornando os cookies `request_token` e `csrftoken`. Esta deve ser a **primeira** requisição que o frontend faz para a API.
+
+**Exemplo de Resposta (`200 OK`):**
+
+```json
+{
+    "status": "Token gerado"
+}
+```
+
+*A resposta também incluirá os cookies `request_token` e `csrftoken` no cabeçalho `Set-Cookie`.*
+
+-----
+
+### 2\. Lojas
+
+#### `GET /api/lojas/`
 
 Retorna uma lista com todas as informações públicas da(s) loja(s) cadastradas.
 
 **Exemplo de Resposta (`200 OK`):**
+
 ```json
 [
     {
@@ -32,9 +61,9 @@ Retorna uma lista com todas as informações públicas da(s) loja(s) cadastradas
             "contato": {
                 "nome": "Rô Alves",
                 "sobrenome": "Jewellery",
-                "cpf": "123.456.789-00",
+                "cpf": "827.347.230-26",
                 "email": "contato@jewellery.roalves.com.br",
-                "whatsapp": "(21) 99999-9999"
+                "whatsapp": "(11) 99999-9999"
             },
             "instagram": "@roalves_jewellery",
             "cnpj": "14.946.698/0001-47"
@@ -44,7 +73,7 @@ Retorna uma lista com todas as informações públicas da(s) loja(s) cadastradas
                 "cep": "22231-020",
                 "logradouro": "Rua Farani",
                 "numero": 3,
-                "complemento": "Apto 101",
+                "complemento": null,
                 "bairro": "Botafogo",
                 "cidade": "Rio de Janeiro",
                 "uf": "RJ"
@@ -54,15 +83,16 @@ Retorna uma lista com todas as informações públicas da(s) loja(s) cadastradas
 ]
 ```
 
----
+-----
 
-### 2. Categorias
+### 3\. Categorias
 
-#### `GET /categorias/`
+#### `GET /api/categorias/`
 
-Retorna uma lista de todas as categorias de produtos, incluindo a primeira imagem associada e informações da loja.
+Retorna uma lista de todas as categorias, incluindo a primeira imagem, sua thumbnail e informações da loja.
 
 **Exemplo de Resposta (`200 OK`):**
+
 ```json
 [
     {
@@ -73,35 +103,35 @@ Retorna uma lista de todas as categorias de produtos, incluindo a primeira image
             "id": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
             "apelido": "Rô Alves Jewellery"
         },
-        "primeira_imagem": "[http://127.0.0.1:8000/media/images/exemplo_anel.webp](http://127.0.0.1:8000/media/images/exemplo_anel.webp)"
-    },
-    {
-        "id": "a9b8c7d6-e5f4-3210-fedc-ba9876543210",
-        "nome_categoria": "Colar",
-        "nome_plural": "Colares",
-        "loja": {
-            "id": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
-            "apelido": "Rô Alves Jewellery"
-        },
-        "primeira_imagem": "[http://127.0.0.1:8000/media/images/exemplo_colar.webp](http://127.0.0.1:8000/media/images/exemplo_colar.webp)"
+        "primeira_imagem": "http://127.0.0.1:8000/media/images/exemplo_anel.webp",
+        "primeiro_thumbnail": "http://127.0.0.1:8000/media/images/thumbnails/exemplo_anel_thumbnail.webp"
     }
 ]
 ```
 
----
+#### `GET /api/categorias/top/{n}/`
 
-### 3. Produtos
+Retorna as `n` categorias com mais produtos.
 
-#### `GET /produtos/`
+  * **Exemplo:** `/api/categorias/top/5/`
 
-Retorna uma lista resumida de todos os produtos.
+-----
+
+### 4\. Produtos
+
+#### `GET /api/produtos/`
+
+Retorna uma lista resumida de produtos, ideal para páginas de listagem.
 
 **Query Parameters (Filtros):**
 
-* `categorias__id` (opcional): Filtra os produtos por uma ou mais IDs de categoria.
-    * Exemplo: `/produtos/?categorias__id=f4g5h6j7-k8l9-1011-1213-141516abcdef`
+  * `q` (opcional): Filtra produtos por um termo de busca no nome, descrição ou categoria.
+      * Exemplo: `/api/produtos/?q=solitário`
+  * `categorias__id` (opcional): Filtra produtos pelo ID de uma categoria.
+      * Exemplo: `/api/produtos/?categorias__id=f4g5h6j7...`
 
 **Exemplo de Resposta (`200 OK`):**
+
 ```json
 [
     {
@@ -114,28 +144,18 @@ Retorna uma lista resumida de todos os produtos.
                 "nome_categoria": "Anel"
             }
         ],
-        "primeira_imagem": "[http://127.0.0.1:8000/media/images/anel_solitario.webp](http://127.0.0.1:8000/media/images/anel_solitario.webp)"
-    },
-    {
-        "id": "uuid-do-produto-2",
-        "nome": "Colar de Pérolas",
-        "preco": "450.00",
-        "categorias": [
-            {
-                "id": "a9b8c7d6-e5f4-3210-fedc-ba9876543210",
-                "nome_categoria": "Colar"
-            }
-        ],
-        "primeira_imagem": "[http://127.0.0.1:8000/media/images/colar_perolas.webp](http://127.0.0.1:8000/media/images/colar_perolas.webp)"
+        "primeira_imagem": "http://127.0.0.1:8000/media/images/anel_solitario.webp",
+        "primeiro_thumbnail": "http://127.0.0.1:8000/media/images/thumbnails/anel_solitario_thumbnail.webp"
     }
 ]
 ```
 
-#### `GET /produtos/<uuid:id>/`
+#### `GET /api/produtos/{id}/`
 
 Retorna as informações detalhadas de um único produto.
 
 **Exemplo de Resposta (`200 OK`):**
+
 ```json
 {
     "id": "uuid-do-produto-1",
@@ -143,91 +163,84 @@ Retorna as informações detalhadas de um único produto.
     "descricao": "Um anel elegante feito em prata 925 com uma zircônia central.",
     "preco": "250.00",
     "qtd_disponivel": 10,
-    "peso": "0.050",
+    "peso": "0.30",
     "comprimento": "10.00",
     "largura": "10.00",
-    "altura": "2.00",
+    "altura": "5.00",
     "dias_para_disponibilizar": 3,
     "categorias": [
-        {
-            "id": "f4g5h6j7-k8l9-1011-1213-141516abcdef",
-            "nome_categoria": "Anel"
-        }
+        {"id": "f4g5h6j7-k8l9-1011-1213-141516abcdef", "nome_categoria": "Anel"}
     ],
     "imagens": [
-        { "imagem": "[http://127.0.0.1:8000/media/images/anel_solitario_frente.webp](http://127.0.0.1:8000/media/images/anel_solitario_frente.webp)" },
-        { "imagem": "[http://127.0.0.1:8000/media/images/anel_solitario_lado.webp](http://127.0.0.1:8000/media/images/anel_solitario_lado.webp)" }
+        {
+            "imagem": "http://127.0.0.1:8000/media/images/anel_frente.webp",
+            "thumbnail": "http://127.0.0.1:8000/media/images/thumbnails/anel_frente_thumbnail.webp"
+        }
     ],
     "detalhes": [
-        { "propriedade": "Material", "descricao": "Prata 925" },
-        { "propriedade": "Pedra", "descricao": "Zircônia" }
+        { "propriedade": "Material", "descricao": "Prata 925" }
     ],
     "tamanhos": [
-        { "id": "uuid-tamanho-15", "tamanho": { "nome": "Anel", "valor": "15" } },
-        { "id": "uuid-tamanho-16", "tamanho": { "nome": "Anel", "valor": "16" } }
+        { "id": "uuid-tamanho-15", "tamanho": { "nome": "Anel", "valor": "15" } }
     ]
 }
 ```
 
----
+#### `GET /api/produtos/{id}/relacionados/`
 
-### 4. Frete
+Retorna uma lista de até 7 produtos relacionados, com base nas categorias do produto principal.
 
-#### `POST /cotar-frete/`
+-----
 
-Calcula as opções de frete para um determinado produto e CEP de destino.
+### 5\. Frete
+
+#### `POST /api/cotar-frete/`
+
+Calcula as opções de frete para uma lista de itens e um CEP de destino.
 
 **Exemplo de Request Body:**
+
 ```json
 {
-    "produto_id": "uuid-do-produto-1",
-    "cep_destino": "22220-001"
+    "cep_destino": "22220-001",
+    "itens": [
+        {
+            "produto_id": "uuid-do-produto-1",
+            "quantidade": 1
+        }
+    ]
 }
 ```
 
 **Exemplo de Resposta (`200 OK`):**
+
 ```json
 [
     {
         "id": 1,
         "name": "PAC",
         "price": "21.50",
-        "delivery_time": 8,
-        "company": {
-            "id": 1,
-            "name": "Correios",
-            "picture": "url-da-imagem-dos-correios"
-        }
+        "delivery_time": 8
     },
     {
         "id": 2,
         "name": "SEDEX",
         "price": "35.80",
-        "delivery_time": 3,
-        "company": {
-            "id": 1,
-            "name": "Correios",
-            "picture": "url-da-imagem-dos-correios"
-        }
+        "delivery_time": 3
     }
 ]
 ```
-**Exemplo de Resposta de Erro (`400 Bad Request`):**
-```json
-{
-    "errors": "CEP de destino inválido."
-}
-```
 
----
+-----
 
-### 5. Pedidos
+### 6\. Pedidos
 
-#### `POST /pedidos/`
+#### `POST /api/pedidos/`
 
-Cria um novo pedido no sistema e gera uma preferência de pagamento no Mercado Pago.
+Cria um novo pedido e gera a URL para pagamento via Mercado Pago.
 
 **Exemplo de Request Body:**
+
 ```json
 {
     "contato_cliente": {
@@ -260,19 +273,14 @@ Cria um novo pedido no sistema e gera uma preferência de pagamento no Mercado P
     }
 }
 ```
+
 **Exemplo de Resposta (`201 Created`):**
+
 ```json
 {
     "id": "uuid-do-novo-pedido",
     "status": "Aguardando Pagamento",
-    "url_pagamento": "[https://www.mercadopago.com.br/checkout/v1/redirect?pref_id=](https://www.mercadopago.com.br/checkout/v1/redirect?pref_id=)...",
+    "url_pagamento": "https://www.mercadopago.com.br/checkout/v1/redirect?pref_id=...",
     "data_hora_criacao": "2025-09-15T05:30:00.123456-03:00"
-}
-```
-
-**Exemplo de Resposta de Erro (`400 Bad Request`):**
-```json
-{
-    "detail": "Estoque insuficiente para o produto 'Anel Solitário de Prata'."
 }
 ```

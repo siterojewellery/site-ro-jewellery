@@ -1,12 +1,12 @@
-# Serializers 17.7.32
+# Serializers 17.8.10
 from rest_framework import serializers
 from django.conf import settings
 from django.db import transaction
-from django.db.models import F # Importante para a dedução segura de estoque
+from django.db.models import F
 import requests
 import json
 from datetime import date, timedelta
-import mercadopago # Importa a SDK do Mercado Pago
+import mercadopago
 
 from .models import (
     Loja, Endereco, Contato, ContatoLoja, Categoria, Produto, 
@@ -323,12 +323,11 @@ class PedidoCreateSerializer(serializers.Serializer):
                     preco_unitario_congelado=produto_estoque.preco
                 )
                 
-                # ATUALIZAÇÃO SEGURA DO ESTOQUE:
-                # Usar F() evita race conditions (problemas de concorrência).
+                # Usar F() evita race conditions.
                 produto_estoque.qtd_disponivel = F('qtd_disponivel') - item_data['quantidade']
                 produto_estoque.save(update_fields=['qtd_disponivel'])
 
-        # 4. GERAÇÃO DO PAGAMENTO (MERCADO PAGO) - Com Debug Adicional
+        # 4. GERAÇÃO DO PAGAMENTO (MERCADO PAGO)
         try:
             sdk = mercadopago.SDK(settings.MERCADOPAGO_ACCESS_TOKEN)
             items_para_mp = [
@@ -355,22 +354,9 @@ class PedidoCreateSerializer(serializers.Serializer):
                 "external_reference": str(pedido.id),
             }
             
-            # --- INÍCIO DO BLOCO DE DEBUG ---
-            print("="*50)
-            print("DEBUG: DADOS ENVIADOS PARA O MERCADO PAGO")
-            import pprint
-            pprint.pprint(preference_data)
-            print("="*50)
 
             # Chamada à API
             preference_response = sdk.preference().create(preference_data)
-
-            # --- NOVO DEBUG: VAMOS VER A RESPOSTA COMPLETA DA SDK ---
-            print("="*50)
-            print("DEBUG: RESPOSTA COMPLETA RECEBIDA DO MERCADO PAGO")
-            pprint.pprint(preference_response)
-            print("="*50)
-            # --- FIM DO NOVO DEBUG ---
 
             # Verificação para garantir que a resposta foi bem-sucedida antes de continuar
             if preference_response.get("status") not in [200, 201]:
@@ -384,17 +370,7 @@ class PedidoCreateSerializer(serializers.Serializer):
             pedido.save()
 
         except Exception as e:
-            # --- LÓGICA DE TRATAMENTO DE FALHA APRIMORADA ---
-            # O objeto de exceção da SDK do Mercado Pago pode conter mais detalhes
             error_details = getattr(e, 'response', str(e))
-
-            # --- INÍCIO DO BLOCO DE DEBUG ---
-            print("="*50)
-            print("!!! ERRO NA API DO MERCADO PAGO !!!")
-            print(f"Tipo da exceção: {type(e)}")
-            print(f"Detalhes completos do erro: {error_details}")
-            print("="*50)
-            # --- FIM DO BLOCO DE DEBUG ---
 
             for item in pedido.itens.all():
                 produto_a_estornar = item.produto

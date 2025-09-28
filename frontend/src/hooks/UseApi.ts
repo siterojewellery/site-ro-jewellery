@@ -5,7 +5,6 @@ import { ApiFunc, UseApiReturn } from "./interfaces/UseApiInterfaces";
 const CACHE_TTL = 10 * 60 * 1000;
 
 export function useApi<T>(apiFunc: ApiFunc<T>, ...params: any[]): UseApiReturn<T> {
-  // Gera uma chave única para o cache baseada na função e seus parâmetros
   const cacheKey = `${apiFunc.name}-${JSON.stringify(params)}`;
 
   const [data, setData] = useState<T | null>(null);
