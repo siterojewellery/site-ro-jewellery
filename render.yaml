@@ -39,6 +39,25 @@ services:
         sync: false
       - key: POSTGRES_PORT
         value: "5432"
+      - key: ADMIN_DOMAIN
+        sync: false
+      - key: FRONTEND_DOMAIN
+        sync: false
+      - key: ALLOWED_HOSTS
+        sync: false
+      - key: FRONTEND_BASE_URL
+        sync: false
+      - key: MERCADOPAGO_ACCESS_TOKEN
+        sync: false
+      - key: MELHOR_ENVIO_NAME
+        sync: false
+      - key: MELHOR_ENVIO_CLIENT_ID
+        sync: false
+      - key: MELHOR_ENVIO_TOKEN
+        sync: false
+      - key: MELHOR_ENVIO_BASE_URL
+        sync: false
+        
 
   # Frontend as Static Site (cheaper, CDN)
   - type: static
@@ -49,7 +68,5 @@ services:
     autoDeploy: true
     envVars:
       - key: VITE_API_URL
-        sync: false
-      - key: VITE_API_KEY
         sync: false
 

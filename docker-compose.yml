@@ -47,8 +47,6 @@ services:
     volumes:
       - static_volume:/var/www/static
       - media_volume:/var/www/media
-    env_file:
-      ./.env
     environment:
       DEPLOY_TARGET: ${DEPLOY_TARGET}
       NGINX_PORT: ${NGINX_PORT}
