@@ -54,7 +54,6 @@ services:
       NGINX_PORT: ${NGINX_PORT}
       FRONTEND_DOMAIN: ${FRONTEND_DOMAIN}
       ADMIN_DOMAIN: ${ADMIN_DOMAIN}
-      API_DOMAIN: ${API_DOMAIN}
     depends_on:
       - backend
     restart: unless-stopped

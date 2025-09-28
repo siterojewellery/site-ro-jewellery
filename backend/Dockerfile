@@ -14,7 +14,7 @@ RUN apk add --no-cache \
     lcms2-dev \
     openjpeg-dev \
     tiff-dev \
-    postgresql-libs
+    postgresql-dev
 
 COPY requirements.prod.txt ./requirements.txt
 RUN pip install --no-cache-dir gunicorn -r requirements.txt
