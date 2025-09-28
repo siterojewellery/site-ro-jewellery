@@ -1,4 +1,4 @@
-# Database v17.3.2
+# Database v17.4.1
 import uuid
 from io import BytesIO
 from PIL import Image as PILImage
@@ -353,7 +353,7 @@ class Imagem(BaseModel):
                 buffer.seek(0)
                 thumbnail_buffer = BytesIO()
                 process = subprocess.run(
-                    ['magick', '-', '-resize', 'x294', 'webp:-'],
+                    ['magick', '-', '-resize', 'x230', '-quality', '35', 'webp:-'],
                     input=buffer.read(),
                     capture_output=True,
                     check=True

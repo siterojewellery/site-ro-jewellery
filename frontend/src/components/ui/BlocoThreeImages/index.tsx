@@ -21,7 +21,8 @@ export default function BlocoThreeImages() {
                 src="/home-bloco-img-1.webp"
                 alt="Anel de prata com design orgânico sobre fundo preto"
                 className="w-full h-80 xl:h-[480px] object-cover rounded-lg shadow-md"
-                loading="lazy"
+                fetchPriority="high"
+                width="640" height="480"
               />
             </div>
             {/* Imagens horizontais empilhadas (à direita no desktop) */}
@@ -31,12 +32,14 @@ export default function BlocoThreeImages() {
                 alt="Artesã finalizando o polimento de um anel"
                 className="w-full h-48 xl:h-[232px] object-cover rounded-lg shadow-md"
                 loading="lazy"
+                width="640" height="480"
               />
               <img
                 src="/home-bloco-img-3.webp"
                 alt="Chaveiro personalizado com rolha de vinho e a inscrição 'made with love'"
                 className="w-full h-48 xl:h-[232px] object-cover rounded-lg shadow-md"
                 loading="lazy"
+                width="640" height="480"
               />
             </div>
           </div>

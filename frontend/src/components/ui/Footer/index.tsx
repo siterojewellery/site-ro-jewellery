@@ -12,6 +12,8 @@ export default function Footer() {
             alt="Rosana Jewellery"
             className="h-12 mb-4"
             loading="lazy"
+            width="84"
+            height="91"
           />
         </Link>
         <p className="font-MontserratRegular text-sm">

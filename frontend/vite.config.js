@@ -21,5 +21,5 @@ export default defineConfig({
     },
   },
   envPrefix: ['VITE_'],
-  allowedHosts: ['compilerhub.store']
+  allowedHosts: ['compilerhub.com.br']
 })

@@ -13,6 +13,24 @@ import "swiper/css/navigation";
 
 import HTTPToHTTTS from "../../../utils/https";
 
+const CategoriaItemSkeleton = () => (
+  <div className="flex flex-col items-center text-center animate-pulse">
+    <div className="w-full max-w-[280px] aspect-square bg-gray-300 rounded-lg"></div>
+    <div className="mt-4 h-8 w-32 bg-gray-300 rounded"></div>
+  </div>
+);
+const CategoriasHomeSkeleton = () => (
+  <section className="w-full py-4 px-4 sm:px-6 bg-brancoPerola">
+    <div className="relative w-full max-w-6xl mx-auto opacity-50">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-[30px] pb-4">
+        {[...Array(5)].map((_, i) => (
+          <CategoriaItemSkeleton key={i} />
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
 // Componente para um item individual da categoria
 const CategoriaItem = ({ categoria }: { categoria: Categoria }) => {
   const categoriaSlug = slugify(categoria.nome_categoria);
@@ -42,7 +60,7 @@ export default function CategoriasHome() {
   const { data: topCategorias, loading, error } = useApi<Categoria[]>(getTopCategorias, 6);
 
   if (loading) {
-    return <section className="w-full py-12 text-center"><p>Carregando categorias...</p></section>;
+    return <CategoriasHomeSkeleton />;
   }
 
   if (error || !Array.isArray(topCategorias)) {
