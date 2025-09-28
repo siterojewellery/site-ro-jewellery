@@ -16,6 +16,7 @@ import ProdutosRelacionados from "../../../components/ui/ProdutosRelacionados";
 import ImagePreviewModal from "../../../components/ui/ImagePreviewModal";
 import CalculadoraFrete from "../../../components/ui/CalculadoraFrete";
 import AlertDialog from "../../../components/ui/AlertDialog";
+import PaginaNaoEncontradaPage from "../../PaginaNaoEncontrada";
 
 // Swiper
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -36,6 +37,7 @@ function useDependentApi<T>(apiFunc: (id: string) => Promise<{ data: T }>, id?: 
       setLoading(true);
       apiFunc(id)
         .then(response => setData(response.data))
+        .catch(() => setData(null))
         .finally(() => setLoading(false));
     }
   }, [id, apiFunc]);
@@ -75,8 +77,9 @@ export default function ProdutoPage() {
   };
 
   if (loading) { return <div className="min-h-screen flex justify-center items-center bg-brancoPerola"><p>Carregando joia...</p></div>; }
-  if (error || !produto) { return <div className="min-h-screen flex justify-center items-center bg-brancoPerola"><p>Produto não encontrado.</p></div>; }
-
+  if (error || !produto) { 
+    return <PaginaNaoEncontradaPage />;
+  }
   const precoNum = parseFloat(produto.preco);
   const precoFormatado = !isNaN(precoNum) ? `R$ ${precoNum.toFixed(2).replace('.', ',')}` : 'Preço a consultar';
   
