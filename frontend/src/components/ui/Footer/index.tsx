@@ -14,7 +14,13 @@ export default function Footer() {
           Copyright © {year} - Todos os direitos reservados.
         </p>
         <p className="font-MontserratRegular text-xs mt-1">
-          Desenvolvido pela FGV Jr.
+          <a 
+            href="https://fgvjr.com" 
+            target="_blank" 
+            rel="noopener noreferrer" 
+            className="hover:underline"
+          >Desenvolvido pela FGV Jr.
+          </a>
         </p>
       </div>
     </footer>

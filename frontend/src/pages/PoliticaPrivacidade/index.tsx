@@ -5,6 +5,10 @@ import Footer from "../../components/ui/Footer";
 import WhatsApp from "../../components/ui/WhatsApp";
 import Cookies from "../../components/ui/Cookies"; 
 
+const WHATS_NUM_E164 = "5521984744189";
+const whatsAppMessage = "Gostaria de falar sobre a política de privacidade do site"
+const whatsappUrl = `https://wa.me/${WHATS_NUM_E164}?text=${encodeURIComponent(whatsAppMessage)}`;
+
 // Componente helper para os títulos de seção, já com o ID para as âncoras
 const H2 = ({ id, children }: { id: string; children: ReactNode }) => (
   <h2 id={id} className="scroll-mt-28 text-3xl md:text-4xl font-BodoniMT text-petroleo mt-12 mb-6">
@@ -72,7 +76,7 @@ export default function PoliticaPrivacidadePage() {
         {/* Seções de Conteúdo */}
         <section>
           <H2 id="quem-somos">1. Quem somos</H2>
-          <p className="text-petroleo/90 font-MontserratRegular leading-relaxed text-justify">
+          <p className="text-gray-700 font-MontserratRegular leading-relaxed text-justify">
             Este site pertence à <strong>Ro Jewellery</strong> (“nós”, “nosso”). Somos responsáveis
             pelo tratamento dos dados pessoais coletados por meio deste site e de nossos canais de
             atendimento, na forma da Lei nº 13.709/2018 (LGPD).
@@ -108,10 +112,10 @@ export default function PoliticaPrivacidadePage() {
           </ul>
 
           <H2 id="compartilhamento">5. Compartilhamento</H2>
-          <p className="text-petroleo/90 font-MontserratRegular leading-relaxed text-justify">
+          <p className="text-gray-700 font-MontserratRegular leading-relaxed text-justify">
             Compartilhamos dados apenas com parceiros necessários à operação:
           </p>
-          <ul className="list-disc pl-6 space-y-2 mt-4">
+          <ul className="list-disc pl-6 space-y-2">
             <Item><strong>Meios de pagamento</strong> (ex.: Mercado Pago) para transações.</Item>
             <Item><strong>Logística/Correios/transportadoras</strong> para entrega.</Item>
             <Item><strong>Hospedagem e analytics</strong> para funcionamento e métricas do site.</Item>
@@ -119,17 +123,17 @@ export default function PoliticaPrivacidadePage() {
           </ul>
 
           <H2 id="pagamentos">6. Pagamentos e antifraude</H2>
-          <p className="text-petroleo/90 font-MontserratRegular leading-relaxed text-justify">
+          <p className="text-gray-700 font-MontserratRegular leading-relaxed text-justify">
             Transações são processadas por terceiros especializados (ex.: <strong>Mercado Pago</strong>),
             que podem coletar dados adicionais para análise de risco. Não armazenamos dados completos de cartão.
             Consulte a política do prestador utilizado.
           </p>
 
           <H2 id="cookies">7. Cookies</H2>
-          <p className="text-petroleo/90 font-MontserratRegular leading-relaxed text-justify mb-6">
+          <p className="text-gray-700 font-MontserratRegular leading-relaxed text-justify">
             Cookies lembram preferências, melhoram a experiência e geram estatísticas. Você pode gerenciá-los pelo navegador.
           </p>
-          <div className="rounded-xl border border-petroleo/10 bg-white/50 p-6 shadow-sm">
+          <div className="rounded-xl border border-[#1c2c3c]/10 bg-white p-6">
             <h3 className="font-BodoniMT text-2xl mb-3">Tipos que usamos</h3>
             <ul className="list-disc pl-6 space-y-2">
               <Item><strong>Estritamente necessários:</strong> essenciais ao site/carrinho.</Item>
@@ -138,21 +142,75 @@ export default function PoliticaPrivacidadePage() {
               <Item><strong>Publicidade/remarketing (quando aplicável):</strong> medem campanhas; podem ser de terceiros.</Item>
             </ul>
           </div>
-          
-          {/* ... (O restante das seções pode ser colado aqui, seguindo o mesmo padrão) ... */}
+
+          <H2 id="preferencias-cookies">8. Preferências de cookies & consentimento</H2>
+          <ul className="list-disc pl-6 space-y-2">
+            <Item>Gerencie cookies no navegador (Chrome, Safari, Firefox, Edge) em <em>Configurações &gt; Privacidade &gt; Cookies</em>.</Item>
+            <Item>Se houver banner de preferências, você poderá aceitar só os essenciais e ajustar os demais.</Item>
+            <Item>O consentimento para cookies não essenciais pode ser revogado a qualquer tempo.</Item>
+          </ul>
+
+          <H2 id="comunicacoes">9. Comunicações e marketing</H2>
+          <ul className="list-disc pl-6 space-y-2">
+            <Item>Enviamos mensagens <strong>transacionais</strong> (ex.: confirmação de pedido).</Item>
+            <Item>Marketing apenas com consentimento e sempre com opção de descadastro.</Item>
+            <Item>Você pode solicitar cancelamento via <a href="/contato" className="underline">Contato</a> ou e-mail abaixo.</Item>
+          </ul>
+
+          <H2 id="direitos">10. Seus direitos (titular de dados)</H2>
+          <ul className="list-disc pl-6 space-y-2">
+            <Item>Acesso/confirmação de tratamento e informações sobre compartilhamento.</Item>
+            <Item>Correção de dados incompletos, inexatos ou desatualizados.</Item>
+            <Item>Anonimização, bloqueio ou eliminação de dados desnecessários/excessivos.</Item>
+            <Item>Portabilidade, quando aplicável.</Item>
+            <Item>Eliminação dos dados tratados com consentimento.</Item>
+            <Item>Informação sobre a possibilidade de não fornecer consentimento e consequências.</Item>
+            <Item>Revogação do consentimento a qualquer momento.</Item>
+            <Item>Oposição a tratamentos com base em legítimo interesse.</Item>
+            <Item>Revisão de decisões automatizadas.</Item>
+          </ul>
+          <p className="text-gray-700 font-MontserratRegular leading-relaxed text-justify mt-3">
+            Para exercer seus direitos, veja <a className="underline" href="#contato">Contato</a>. Em regra, responderemos em até <strong>15 dias</strong> (LGPD).
+          </p>
+
+          <H2 id="seguranca">11. Segurança e notificação de incidentes</H2>
+          <p className="text-gray-700 font-MontserratRegular leading-relaxed text-justify">
+            Medidas técnicas e administrativas proporcionais ao risco (ex.: criptografia em trânsito, controle de acesso, monitoramento).
+            Em caso de incidente com risco/dano relevante, poderemos notificar autoridades e titulares, conforme LGPD.
+          </p>
+
+          <H2 id="retencao">12. Retenção e descarte</H2>
+          <p className="text-gray-700 font-MontserratRegular leading-relaxed text-justify">
+            Mantemos dados pelo tempo necessário às finalidades e prazos legais (ex.: fiscais). Após, eliminamos ou anonimizamos com segurança.
+          </p>
+
+          <H2 id="transferencias">13. Transferências internacionais</H2>
+          <p className="text-gray-700 font-MontserratRegular leading-relaxed text-justify">
+            Alguns fornecedores podem armazenar dados fora do Brasil; adotamos salvaguardas contratuais e práticas para garantir proteção adequada.
+          </p>
+
+          <H2 id="menores">14. Crianças e adolescentes</H2>
+          <p className="text-gray-700 font-MontserratRegular leading-relaxed text-justify">
+            Não direcionado a menores de 18. Se identificarmos dados de menor sem consentimento adequado, adotaremos medidas para exclusão.
+          </p>
+
+          <H2 id="links-terceiros">15. Links de terceiros</H2>
+          <p className="text-gray-700 font-MontserratRegular leading-relaxed text-justify">
+            Podemos exibir links para sites de terceiros. Não nos responsabilizamos por suas práticas de privacidade; leia as políticas de cada site.
+          </p>
 
           <H2 id="contato">16. Contato do controlador / DPO</H2>
-          <p className="text-petroleo/90 font-MontserratRegular leading-relaxed text-justify">
+          <p className="text-gray-700 font-MontserratRegular leading-relaxed text-justify">
             Para dúvidas, solicitações ou exercício de direitos:
           </p>
-          <ul className="list-none pl-0 mt-2 space-y-1 text-petroleo/90 font-MontserratRegular">
-            <li>E-mail: <a href="mailto:contato@roalves.com.br" className="underline hover:text-douradoFosco">contato@roalves.com.br</a></li>
-            <li>WhatsApp: <a href="https://wa.me/5521984744189" target="_blank" rel="noreferrer" className="underline hover:text-douradoFosco">Enviar mensagem</a></li>
-            <li>Formulário: <a href="/contato" className="underline hover:text-douradoFosco">Página de Contato</a></li>
+          <ul className="list-none pl-0 mt-2 space-y-1 text-gray-700 font-MontserratRegular">
+            <li>E-mail: <a href="mailto:contato@roalves.com.br" className="underline">contato@roalves.com.br</a></li>
+            <li>WhatsApp: <a href={whatsappUrl} target="_blank" rel="noreferrer" className="underline">Enviar mensagem</a></li>
+            <li>Formulário: <a href="/contato" className="underline">Contato</a></li>
           </ul>
 
           <H2 id="mudancas">17. Mudanças nesta política</H2>
-          <p className="text-petroleo/90 font-MontserratRegular leading-relaxed text-justify">
+          <p className="text-gray-700 font-MontserratRegular leading-relaxed text-justify">
             Podemos atualizar esta Política para refletir ajustes operacionais, legais ou regulatórios. As alterações valem após publicação neste endereço.
           </p>
         </section>

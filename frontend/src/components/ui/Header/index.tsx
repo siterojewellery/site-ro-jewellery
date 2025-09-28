@@ -1,4 +1,3 @@
-// frontend/src/components/ui/Header/index.tsx
 import { useState, useEffect, useCallback, KeyboardEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { MapPin, Search, ShoppingCart, Menu, X } from "lucide-react";
@@ -10,6 +9,8 @@ import { getCategorias } from "../../../services/CategoriaService";
 import { Categoria, Endereco } from "../../../services/interfaces/apiInterfaces";
 import { EnderecoViaCepResult } from "../../../services/interfaces/enderecoCepInterfaces";
 import { slugify } from "../../../utils/slugify"; // Importando nosso utilitário
+import { useCart } from "../../../context/CartContext"; // Importar o hook do carrinho
+
 
 const LS_CEP_KEY = "roalves_endereco_cep";
 
@@ -27,6 +28,9 @@ export default function Header() {
   const navigate = useNavigate();
   // Busca todas as categorias para a lógica de busca inteligente
   const { data: categorias } = useApi<Categoria[]>(getCategorias);
+
+  const { getItemCount } = useCart();
+  const itemCount = getItemCount();
 
   useEffect(() => {
     let lastScrollY = window.scrollY;
@@ -52,7 +56,7 @@ export default function Header() {
   }, []);
 
   const handleSaveEndereco = (enderecoDaApi: EnderecoViaCepResult) => {
-    const novoEndereco: Endereco = { ...enderecoDaApi, numero: "", complemento: null };
+    const novoEndereco: Endereco = { ...enderecoDaApi, numero: parseFloat(""), complemento: null };
     setEndereco(novoEndereco);
     try {
       localStorage.setItem(LS_CEP_KEY, JSON.stringify(novoEndereco));
@@ -134,7 +138,14 @@ export default function Header() {
                   </button>
                   )}
                 <Link to="/carrinho" aria-label="Abrir carrinho" className="grid place-items-center w-8 h-8 border border-petroleo rounded-full hover:bg-petroleo hover:text-white transition-colors">
-                  <ShoppingCart size={18} />
+                  <div className="relative">
+                    <ShoppingCart size={18} />
+                    {itemCount > 0 && (
+                      <span className="absolute -top-2.5 -right-3 flex h-5 w-5 items-center justify-center rounded-full bg-douradoFosco text-xs font-bold text-white">
+                        {itemCount}
+                      </span>
+                    )}
+                  </div>
                 </Link>
               </div>
             </div>
@@ -183,7 +194,14 @@ export default function Header() {
 
             <div className="justify-self-end">
               <Link to="/carrinho" aria-label="Abrir carrinho">
-                <ShoppingCart size={24} className="text-petroleo"/>
+                <div className="relative">
+                  <ShoppingCart size={24} className="text-petroleo"/>
+                  {itemCount > 0 && (
+                    <span className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-douradoFosco text-xs font-bold text-white">
+                      {itemCount}
+                    </span>
+                  )}
+                </div>
               </Link>
             </div>
           </div>

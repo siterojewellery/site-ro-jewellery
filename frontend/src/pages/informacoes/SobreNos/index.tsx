@@ -21,7 +21,7 @@ export default function SobreNosPage() {
         </section>
 
         {/* Seção 1: Missão */}
-        <section className="flex flex-col lg:flex-row items-center gap-8 lg:gap-12 mb-16">
+        <section id="missao" className="flex flex-col lg:flex-row items-center gap-8 lg:gap-12 mb-16">
           <div className="w-full lg:w-1/2">
             <img
               src="/sobre-nos-img-1.webp" 
@@ -42,7 +42,7 @@ export default function SobreNosPage() {
         </section>
 
         {/* Seção 2: História */}
-        <section className="flex flex-col lg:flex-row-reverse items-center gap-8 lg:gap-12">
+        <section id="historia" className="flex flex-col lg:flex-row-reverse items-center gap-8 lg:gap-12">
           <div className="w-full lg:w-1/2">
             <img
               src="/sobre-nos-img-2.webp"

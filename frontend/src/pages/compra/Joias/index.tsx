@@ -1,5 +1,4 @@
-// frontend/src/pages/compra/Joias/index.tsx
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useApi } from "../../../hooks/UseApi";
 import { getProdutos } from "../../../services/ProdutoService";
@@ -26,6 +25,13 @@ function normalizeImageUrl(url: string | null) {
 export default function JoiasPage() {
   const navigate = useNavigate();
   const location = useLocation();
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 1080); // Usando 1080px como ponto de quebra
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 1080);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   const { data: produtos, loading: loadingProdutos, error: errorProdutos } = useApi<ProdutoListItem[]>(getProdutos, {});
   const { data: categorias, loading: loadingCategorias } = useApi<Categoria[]>(getCategorias);
@@ -49,6 +55,7 @@ export default function JoiasPage() {
     }
     return categorias.find(c => slugify(c.nome_categoria) === categoriaSlugQuery);
   }, [categorias, categoriaSlugQuery]);
+
 
   const produtosFiltrados = useMemo(() => {
     if (!produtos) return [];
@@ -105,14 +112,40 @@ export default function JoiasPage() {
   
   const categoriasParaExibir = useMemo(() => {
     if (!topCategorias) return [];
+
+    if (isMobile) {
+      // Lógica para mobile: mostrar no máximo 2 categorias
+      const mobileList: Categoria[] = [];
+      const primeiraCategoria = topCategorias[0];
+      
+      if (primeiraCategoria) {
+        mobileList.push(primeiraCategoria);
+      }
+
+      const ativaNaoEhAPrimeira = activeCategoria && activeCategoria.id !== primeiraCategoria?.id;
+
+      if (ativaNaoEhAPrimeira) {
+        // Se a categoria ativa não for a primeira, adiciona ela como segunda
+        mobileList.push(activeCategoria);
+      } else {
+        // Se não houver ativa, ou se a ativa for a primeira, adiciona a segunda da lista
+        const segundaCategoria = topCategorias[1];
+        if (segundaCategoria) {
+          mobileList.push(segundaCategoria);
+        }
+      }
+      return mobileList;
+    }
+
+    // Lógica para desktop: mostrar a lista completa (com a ativa, se não estiver no top 5)
     const isAtivaNoTop = activeCategoria && topCategorias.some(c => c.id === activeCategoria.id);
     if (activeCategoria && !isAtivaNoTop) {
-      const categoriasExibidas = [...topCategorias];
-      categoriasExibidas[categoriasExibidas.length - 1] = activeCategoria; // Substitui o último
-      return categoriasExibidas;
+      const desktopList = [...topCategorias];
+      desktopList[desktopList.length - 1] = activeCategoria;
+      return desktopList;
     }
     return topCategorias;
-  }, [topCategorias, activeCategoria]);
+  }, [isMobile, topCategorias, activeCategoria]);
 
 
   if (loading) { return <div className="min-h-screen flex justify-center items-center bg-brancoPerola"><p className="text-xl font-BodoniMT">Carregando joias...</p></div>; }
@@ -133,7 +166,7 @@ export default function JoiasPage() {
               />
               <button
                 onClick={() => setOpenFiltro(true)}
-                className="hidden sm:inline-flex shrink-0 snap-start px-4 py-2 text-[95%] font-MontserratRegular rounded-lg bg-brancoPerola text-petroleo hover:bg-douradoFosco hover:text-white hover:shadow-lg hover:scale-105 border border-gray-300"
+                className="inline-flex shrink-0 snap-start px-4 py-2 text-[95%] font-MontserratRegular rounded-lg bg-brancoPerola text-petroleo hover:bg-douradoFosco hover:text-white hover:shadow-lg hover:scale-105 border border-gray-300 transition-all"
               >
                 Filtrar
               </button>

@@ -1,6 +1,5 @@
-// frontend/src/pages/compra/Produto/index.tsx
 import { useState, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { useApi } from "../../../hooks/UseApi";
 import { getProdutoById, getProdutosRelacionados } from "../../../services/ProdutoService";
 import { ProdutoDetail, ProdutoListItem } from "../../../services/interfaces/apiInterfaces";
@@ -16,6 +15,7 @@ import Cookies from "../../../components/ui/Cookies";
 import ProdutosRelacionados from "../../../components/ui/ProdutosRelacionados";
 import ImagePreviewModal from "../../../components/ui/ImagePreviewModal";
 import CalculadoraFrete from "../../../components/ui/CalculadoraFrete";
+import AlertDialog from "../../../components/ui/AlertDialog";
 
 // Swiper
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -51,6 +51,14 @@ export default function ProdutoPage() {
   const [previewImageUrl, setPreviewImageUrl] = useState('');
   const [selectedTamanho, setSelectedTamanho] = useState<string | null>(null);
   const { addToCart } = useCart();
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [dialogInfo, setDialogInfo] = useState({ 
+    title: '', 
+    message: '', 
+    type: 'info' as 'info' | 'success' | 'warning' 
+  });
+  const navigate = useNavigate();
+
 
   const { data: produto, loading, error } = useApi<ProdutoDetail>(getProdutoById, id);
   const { data: relacionados, loading: loadingRelacionados } = useDependentApi(getProdutosRelacionados, id);
@@ -76,13 +84,31 @@ export default function ProdutoPage() {
 
   const handleAddToCart = () => {
     if (!selectedTamanho) {
-      alert("Por favor, selecione um tamanho.");
+      setDialogInfo({ title: "Atenção", message: "Por favor, selecione um tamanho.", type: 'warning' });
+      setDialogOpen(true);
       return;
     }
     const tamanhoSelecionado = produto.tamanhos.find(t => t.id === selectedTamanho);
     if (tamanhoSelecionado) {
-      addToCart(produto, tamanhoSelecionado, quantidade);
-      alert(`${produto.nome} foi adicionado ao carrinho!`); // Feedback simples
+      const wasAdded = addToCart(produto, tamanhoSelecionado, quantidade);
+      if (wasAdded) {
+        setDialogInfo({ title: "Sucesso!", message: `${produto.nome} foi adicionado ao carrinho.`, type: 'success' });
+        setDialogOpen(true);
+      }
+      // Se 'wasAdded' for falso, o modal de erro do contexto já foi acionado.
+    }
+  };
+
+  const handleBuyNow = () => {
+    if (!selectedTamanho) {
+      setDialogInfo({ title: "Atenção", message: "Por favor, selecione um tamanho.", type: 'warning' });
+      setDialogOpen(true);
+      return;
+    }
+    const tamanhoSelecionado = produto.tamanhos.find(t => t.id === selectedTamanho);
+    if (tamanhoSelecionado) {
+      const wasAdded = addToCart(produto, tamanhoSelecionado, quantidade);
+      navigate("/carrinho");
     }
   };
 
@@ -144,14 +170,11 @@ export default function ProdutoPage() {
                 ))}
               </Swiper>
 
-              <div className="mt-8">
-                  <h3 className="font-BodoniMT text-3xl border-b border-petroleo/30 text-petroleo">Descrição</h3>
-                  <div className="mt-4 prose prose-sm max-w-none text-petroleo/90" dangerouslySetInnerHTML={{ __html: produto.descricao }} />
-              </div>
             </div>
 
             <div className="font-MontserratRegular flex flex-col">
               <h1 className="font-BodoniMT text-4xl md:text-5xl text-petroleo">{produto.nome}</h1>
+              <div className="mt-4 prose prose-sm max-w-none text-petroleo/90" dangerouslySetInnerHTML={{ __html: produto.descricao }} />
               <p className="font-Montserrat text-4xl text-douradoFosco font-bold my-4">{precoFormatado}</p>
               
               {produto.tamanhos && produto.tamanhos.length > 0 && (
@@ -203,6 +226,11 @@ export default function ProdutoPage() {
                   <ShoppingCart size={20} />
                   Adicionar ao Carrinho
                 </button>
+                <button 
+                  onClick={handleBuyNow}
+                  className="w-full py-3 bg-douradoFosco text-white font-bold rounded-lg hover:bg-petroleo transition-colors">
+                  Comprar Agora
+              </button>
               </div>
 
               {produto.qtd_disponivel > 0 && (
@@ -240,6 +268,13 @@ export default function ProdutoPage() {
         isOpen={isPreviewOpen}
         onClose={() => setIsPreviewOpen(false)}
         imageUrl={previewImageUrl}
+      />
+      <AlertDialog 
+        isOpen={dialogOpen}
+        onClose={() => setDialogOpen(false)}
+        title={dialogInfo.title}
+        message={dialogInfo.message}
+        type={dialogInfo.type}
       />
     </>
   );

@@ -24,7 +24,7 @@ export default function ParaVocePage() {
         </section>
 
         {/* Seção 1: Imagem à Esquerda, Texto à Direita */}
-        <section className="flex flex-col lg:flex-row items-center gap-8 lg:gap-12 mb-16">
+        <section id="descubra" className="flex flex-col lg:flex-row items-center gap-8 lg:gap-12 mb-16">
           <div className="w-full lg:w-1/2">
             <img
               src="/home-bloco-img-1.webp"
@@ -44,7 +44,7 @@ export default function ParaVocePage() {
         </section>
 
         {/* Seção 2: Texto à Esquerda, Imagem à Direita */}
-        <section className="flex flex-col lg:flex-row-reverse items-center gap-8 lg:gap-12">
+        <section id="como-funciona" className="flex flex-col lg:flex-row-reverse items-center gap-8 lg:gap-12">
           <div className="w-full lg:w-1/2">
             <img
               src="/home-bloco-img-2.webp"
@@ -76,7 +76,7 @@ export default function ParaVocePage() {
         </section>
       </main>
 
-      <WhatsApp />
+      <WhatsApp message="Olá! Tenho interesse em criar uma joia personalizada." />
       <Cookies />
       <PreFooter />
       <Footer />

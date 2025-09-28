@@ -2,8 +2,7 @@ import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { useCheckout } from "./context/CheckoutContext";
 import { ReactElement } from "react";
 
-import ScrollToTop from "./ScrollToTop";
-import ScrollToHash from "./ScrollToHash";
+import ScrollManager from "./ScrollManager"; 
 
 import PaginaNaoEncontradaPage from "./pages/PaginaNaoEncontrada";
 import PaginaAcessoNegado from "./pages/PaginaAcessoNegado";
@@ -42,8 +41,7 @@ const ProtectedCheckoutRoute = ({ children, step }: { children: ReactElement, st
 function AppRouter() {
   return (
     <Router>
-      <ScrollToTop />
-      <ScrollToHash />
+      <ScrollManager />
         <Routes>
           <Route path="/" element={<HomePage />} />
           

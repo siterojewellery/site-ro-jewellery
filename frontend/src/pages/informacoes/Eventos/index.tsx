@@ -61,7 +61,7 @@ export default function EventosPage() {
         </section>
       </main>
 
-      <WhatsApp />
+      <WhatsApp message="Olá! Gostaria de saber mais sobre os eventos." />
       <Cookies />
       <PreFooter />
       <Footer />

@@ -1,17 +1,17 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { ProdutoDetail, TamanhoProduto } from '../../services/interfaces/apiInterfaces';
+import AlertDialog from '../../components/ui/AlertDialog';
 
-// Define como um item do carrinho será estruturado
 export interface CartItem {
   produto: ProdutoDetail;
   tamanho: TamanhoProduto;
   quantidade: number;
 }
 
-// Define o que o nosso contexto vai fornecer
 interface CartContextType {
   cartItems: CartItem[];
-  addToCart: (produto: ProdutoDetail, tamanho: TamanhoProduto, quantidade: number) => void;
+  // CORREÇÃO: A função agora retorna um booleano para indicar sucesso
+  addToCart: (produto: ProdutoDetail, tamanho: TamanhoProduto, quantidade: number) => boolean;
   updateQuantity: (produtoId: string, tamanhoId: string, newQuantity: number) => void;
   removeFromCart: (produtoId: string, tamanhoId: string) => void;
   clearCart: () => void;
@@ -19,10 +19,8 @@ interface CartContextType {
   getItemCount: () => number;
 }
 
-// Cria o contexto
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-// Cria o Provedor do contexto
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cartItems, setCartItems] = useState<CartItem[]>(() => {
     try {
@@ -34,6 +32,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   });
 
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [dialogInfo, setDialogInfo] = useState({ 
+    title: '', 
+    message: '', 
+    type: 'info' as 'info' | 'success' | 'warning'
+  });
+
   useEffect(() => {
     try {
       localStorage.setItem('roalves_cart', JSON.stringify(cartItems));
@@ -42,39 +47,45 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   }, [cartItems]);
 
-  const addToCart = (produto: ProdutoDetail, tamanho: TamanhoProduto, quantidade: number) => {
+  // CORREÇÃO: A função agora retorna um booleano
+  const addToCart = (produto: ProdutoDetail, tamanho: TamanhoProduto, quantidade: number): boolean => {
+    let success = false;
     setCartItems(prevItems => {
-      // 1. Verifica o estoque total do produto já no carrinho
       const totalInCart = prevItems
         .filter(item => item.produto.id === produto.id)
         .reduce((sum, item) => sum + item.quantidade, 0);
 
       if (totalInCart + quantidade > produto.qtd_disponivel) {
-        alert(`Erro: Estoque insuficiente. Você já tem ${totalInCart} no carrinho e o limite é ${produto.qtd_disponivel}.`);
+        setDialogInfo({
+          title: "Estoque Insuficiente",
+          message: `Você já tem ${totalInCart} unidade(s) deste produto no carrinho. O limite disponível é ${produto.qtd_disponivel}.`,
+          type: 'warning'
+        });
+        setDialogOpen(true);
+        success = false;
         return prevItems;
       }
 
-      // 2. Verifica se o item (mesmo produto E mesmo tamanho) já existe
       const existingItem = prevItems.find(item => item.produto.id === produto.id && item.tamanho.id === tamanho.id);
-
+      
+      success = true; // A partir daqui, a operação é um sucesso
       if (existingItem) {
-        // Se existe, atualiza a quantidade
         return prevItems.map(item =>
           item.produto.id === produto.id && item.tamanho.id === tamanho.id
             ? { ...item, quantidade: item.quantidade + quantidade }
             : item
         );
       } else {
-        // Se não existe, adiciona o novo item
         return [...prevItems, { produto, tamanho, quantidade }];
       }
     });
+    return success;
   };
   
+  // ... (o resto das funções permanece igual) ...
   const updateQuantity = (produtoId: string, tamanhoId: string, newQuantity: number) => {
     setCartItems(prevItems => {
         if (newQuantity <= 0) {
-            // Se a nova quantidade for zero ou menos, remove o item
             return prevItems.filter(item => !(item.produto.id === produtoId && item.tamanho.id === tamanhoId));
         }
 
@@ -84,13 +95,22 @@ export function CartProvider({ children }: { children: ReactNode }) {
         const totalOfOtherSizes = prevItems
             .filter(item => item.produto.id === produtoId && item.tamanho.id !== tamanhoId)
             .reduce((sum, item) => sum + item.quantidade, 0);
+        
+        const availableStock = itemToUpdate.produto.qtd_disponivel - totalOfOtherSizes;
 
-        // Limita a nova quantidade ao estoque disponível
-        const limitedQuantity = Math.min(newQuantity, itemToUpdate.produto.qtd_disponivel - totalOfOtherSizes);
-
+        if (newQuantity > availableStock) {
+          setDialogInfo({
+            title: "Limite de Estoque Atingido",
+            message: `Você não pode adicionar mais deste item. O estoque disponível é ${availableStock}.`,
+            type: 'warning'
+          });
+          setDialogOpen(true);
+          return prevItems;
+        }
+        
         return prevItems.map(item => 
             item.produto.id === produtoId && item.tamanho.id === tamanhoId
-            ? { ...item, quantidade: limitedQuantity }
+            ? { ...item, quantidade: newQuantity }
             : item
         );
     });
@@ -118,11 +138,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
   return (
     <CartContext.Provider value={{ cartItems, addToCart, updateQuantity, removeFromCart, clearCart, getCartTotal, getItemCount }}>
       {children}
+      <AlertDialog
+        isOpen={dialogOpen}
+        onClose={() => setDialogOpen(false)}
+        title={dialogInfo.title}
+        message={dialogInfo.message}
+        type={dialogInfo.type}
+      />
     </CartContext.Provider>
   );
 }
 
-// Hook customizado para usar o contexto facilmente
 export function useCart() {
   const context = useContext(CartContext);
   if (context === undefined) {

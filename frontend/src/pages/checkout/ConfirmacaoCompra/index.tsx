@@ -14,12 +14,13 @@ export default function ConfirmacaoCompraPage() {
   const navigate = useNavigate();
   const { cartItems, getCartTotal, clearCart } = useCart();
   const { enderecoEntrega, contatoCliente, resetCheckout } = useCheckout();
+  const [loadingPagamento, setLoadingPagamento] = useState(false);
+  const [pagamentoError, setPagamentoError] = useState<string | null>(null);
 
   const [opcoesFrete, setOpcoesFrete] = useState<FreteOption[]>([]);
   const [freteSelecionado, setFreteSelecionado] = useState<FreteOption | null>(null);
   const [loadingFrete, setLoadingFrete] = useState(true);
   const [freteError, setFreteError] = useState<string | null>(null);
-  const [loadingPagamento, setLoadingPagamento] = useState(false);
 
   useEffect(() => {
     if (enderecoEntrega?.cep && cartItems.length > 0) {
@@ -51,6 +52,7 @@ export default function ConfirmacaoCompraPage() {
       return;
     }
     setLoadingPagamento(true);
+    setPagamentoError(null); // Limpa erros antigos
 
     // --- CORREÇÃO DOS TIPOS DE DADOS ---
     const pedidoData: PedidoCreateInput = {
@@ -75,10 +77,11 @@ export default function ConfirmacaoCompraPage() {
     try {
       const { data } = await createPedido(pedidoData);
       clearCart();
-      resetCheckout();
       window.location.href = data.url_pagamento;
     } catch (error) {
       console.error("Erro ao criar pedido:", error);
+      setPagamentoError("Falha ao iniciar o pagamento. Por favor, tente novamente.");
+      setLoadingPagamento(false);
       navigate("/pagamento/erro");
     }
   };
@@ -130,8 +133,19 @@ export default function ConfirmacaoCompraPage() {
             <span>{formatBRL(totalFinal)}</span>
         </div>
 
-        <button onClick={handlePagar} disabled={loadingPagamento || !freteSelecionado} className="w-full mt-6 py-3 bg-petroleo text-white font-bold rounded-lg hover:bg-douradoFosco disabled:bg-petroleo/50 disabled:cursor-not-allowed">
-          {loadingPagamento ? <Loader2 className="animate-spin mx-auto" /> : "Pagar com Mercado Pago"}
+        {pagamentoError && (
+            <div className="my-4 p-3 bg-red-100 border-l-4 border-red-500 text-red-700">
+                <p>{pagamentoError}</p>
+            </div>
+        )}
+
+        <button onClick={handlePagar} disabled={loadingPagamento || !freteSelecionado} className="w-full mt-6 py-3 bg-petroleo text-white font-bold rounded-lg hover:bg-douradoFosco disabled:bg-petroleo/50 disabled:cursor-not-allowed flex items-center justify-center">
+          {loadingPagamento ? (
+            <>
+              <Loader2 className="animate-spin mr-2" />
+              Redirecionando...
+            </>
+          ) : "Pagar com Mercado Pago"}
         </button>
       </div>
     </CheckoutLayout>

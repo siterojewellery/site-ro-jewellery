@@ -33,7 +33,7 @@ export default function HomePage() {
       </main>
 
       {/* Componentes Flutuantes e de Rodapé */}
-      <WhatsApp />
+      <WhatsApp message="Olá! Vi seu site e gostaria de mais informações." />
       <Cookies />
       <PreFooter />
       <Footer />
