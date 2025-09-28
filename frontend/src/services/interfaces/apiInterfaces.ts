@@ -47,10 +47,12 @@ export interface Categoria {
   nome_plural: string;
   loja: LojaNested;
   primeira_imagem: string | null; // URL ou null
+  primeiro_thumbnail: string | null
 }
 
 export interface ImagemProduto {
   imagem: string; // URL
+  thumbnail: string; // URL
 }
 
 export interface DetalheProduto {
@@ -74,6 +76,7 @@ export interface ProdutoListItem {
   preco: string;
   categorias: CategoriaNested[];
   primeira_imagem: string | null; // URL ou null
+  primeiro_thumbnail: string | null; // URL ou null
 }
 
 export interface ProdutoDetail {
@@ -93,15 +96,11 @@ export interface ProdutoDetail {
   tamanhos: TamanhoProduto[];
 }
 
-// Para Frete (resposta da API externa Melhor Envio, estrutura aproximada baseada no código)
-// A resposta real pode variar, mas tipamos como any[] por enquanto, ou refine com base em docs da API.
 export interface FreteOption {
-  // Exemplo genérico; ajuste conforme a resposta real da Melhor Envio
   id: number;
   name: string;
   price: string;
   delivery_time: number;
-  // ... outras propriedades da API
 }
 
 export interface FreteItemInput {
@@ -126,9 +125,9 @@ export interface FreteEscolhidoInput {
   entrega_estimada_dias: number;
 }
 
-export interface ContatoClienteInput extends Contato {} // Reusa Contato
+export interface ContatoClienteInput extends Contato {}
 
-export interface EnderecoEntregaInput extends Endereco {} // Reusa Endereco, mas sem id/loja
+export interface EnderecoEntregaInput extends Endereco {}
 
 export interface PedidoCreateInput {
   contato_cliente: ContatoClienteInput;

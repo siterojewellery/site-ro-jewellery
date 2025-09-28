@@ -1,4 +1,6 @@
-from rest_framework.permissions import BasePermission, SAFE_METHODS
+# Permissions v3.0.1
+
+from rest_framework.permissions import BasePermission
 from .utils.tokens import validate_request_token
 
 class RequestTokenPermission(BasePermission):

@@ -8,8 +8,8 @@ import { useApi } from "../../../hooks/UseApi";
 import { getCategorias } from "../../../services/CategoriaService";
 import { Categoria, Endereco } from "../../../services/interfaces/apiInterfaces";
 import { EnderecoViaCepResult } from "../../../services/interfaces/enderecoCepInterfaces";
-import { slugify } from "../../../utils/slugify"; // Importando nosso utilitário
-import { useCart } from "../../../context/CartContext"; // Importar o hook do carrinho
+import { slugify } from "../../../utils/slugify";
+import { useCart } from "../../../context/CartContext";
 
 
 const LS_CEP_KEY = "roalves_endereco_cep";
@@ -26,7 +26,6 @@ export default function Header() {
   const [isSearchVisible, setIsSearchVisible] = useState(false);
   
   const navigate = useNavigate();
-  // Busca todas as categorias para a lógica de busca inteligente
   const { data: categorias } = useApi<Categoria[]>(getCategorias);
 
   const { getItemCount } = useCart();
@@ -63,29 +62,25 @@ export default function Header() {
     } catch (e) { console.error("Falha ao salvar endereço", e); }
   };
   
-  // --- FUNÇÃO DE BUSCA ATUALIZADA ---
   const handleSearch = useCallback(() => {
     const term = query.trim();
     if (!term) return;
 
     const normalizedTerm = normalize(term);
 
-    // Verifica se o termo de busca corresponde a uma categoria (singular ou plural)
     const categoriaEncontrada = categorias?.find(c => 
       normalize(c.nome_categoria) === normalizedTerm || 
       normalize(c.nome_plural) === normalizedTerm
     );
 
     if (categoriaEncontrada) {
-      // Se encontrou, navega para a página da categoria
       navigate(`/joias?categoria=${slugify(categoriaEncontrada.nome_categoria)}`);
     } else {
-      // Se não, faz uma busca por texto
       navigate(`/joias?q=${encodeURIComponent(term)}`);
     }
 
     setQuery("");
-    setIsSearchVisible(false); // Esconde o campo de busca após pesquisar
+    setIsSearchVisible(false);
 
   }, [query, categorias, navigate]);
 
@@ -127,7 +122,7 @@ export default function Header() {
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
                       onKeyDown={onKeyDown}
-                      onBlur={() => setIsSearchVisible(false)} // Esconde ao perder o foco
+                      onBlur={() => setIsSearchVisible(false)}
                       autoFocus
                       className="h-9 w-40 rounded-md border border-petroleo/30 px-3 text-sm focus:border-petroleo focus:ring-1 focus:ring-petroleo transition-all duration-300"
                     />

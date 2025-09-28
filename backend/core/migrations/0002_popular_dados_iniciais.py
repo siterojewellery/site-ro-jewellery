@@ -1,7 +1,15 @@
+# PopulateInitialData v3.4.12
+
 from django.db import migrations
 import os
 import csv
+
+import uuid
+import subprocess
+from io import BytesIO
+from PIL import Image as PILImage
 from django.conf import settings
+from django.core.files.base import ContentFile
 from django.core.files import File
 
 def popular_dados(apps, schema_editor):
@@ -120,10 +128,27 @@ def popular_dados(apps, schema_editor):
                     print(f"Attempting to load {caminho_imagem}")
                     try:
                         with open(caminho_imagem, 'rb') as f:
+                            id_unico = str(uuid.uuid4())
+                            
+                            img = PILImage.open(f).convert('RGB')
+                            buffer_principal = BytesIO()
+                            img.save(buffer_principal, format='webp', quality=85)
+                            imagem_principal_file = ContentFile(buffer_principal.getvalue(), name=f"{id_unico}.webp")
+
+                            buffer_principal.seek(0)
+                            process = subprocess.run(
+                                ['magick', '-', '-resize', 'x294', '-quality', '20', 'webp:-'],
+                                input=buffer_principal.read(),
+                                capture_output=True,
+                                check=True
+                            )
+                            thumbnail_file = ContentFile(process.stdout, name=f"{id_unico}_thumbnail.webp")
+                            
                             ImagemProduto.objects.create(
                                 produto=produto,
                                 titulo=f"{produto.nome} - {nome_imagem}",
-                                imagem=File(f, name=nome_imagem) 
+                                imagem=imagem_principal_file,
+                                thumbnail=thumbnail_file
                             )
                             print(f"Successfully saved {nome_imagem}")
                     except Exception as e:
@@ -154,7 +179,8 @@ def popular_dados(apps, schema_editor):
                 categoria=categoria,
                 defaults={
                     'titulo': f"Imagem da categoria {categoria.nome_categoria}",
-                    'imagem': primeira_imagem_produto.imagem
+                    'imagem': primeira_imagem_produto.imagem,
+                    'thumbnail': primeira_imagem_produto.thumbnail,
                 }
             )
             print(f"Imagem associada para a categoria '{categoria.nome_categoria}'.")

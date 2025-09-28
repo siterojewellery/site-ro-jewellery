@@ -10,7 +10,6 @@ export interface CartItem {
 
 interface CartContextType {
   cartItems: CartItem[];
-  // CORREÇÃO: A função agora retorna um booleano para indicar sucesso
   addToCart: (produto: ProdutoDetail, tamanho: TamanhoProduto, quantidade: number) => boolean;
   updateQuantity: (produtoId: string, tamanhoId: string, newQuantity: number) => void;
   removeFromCart: (produtoId: string, tamanhoId: string) => void;
@@ -47,7 +46,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   }, [cartItems]);
 
-  // CORREÇÃO: A função agora retorna um booleano
   const addToCart = (produto: ProdutoDetail, tamanho: TamanhoProduto, quantidade: number): boolean => {
     let success = false;
     setCartItems(prevItems => {
@@ -82,7 +80,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return success;
   };
   
-  // ... (o resto das funções permanece igual) ...
   const updateQuantity = (produtoId: string, tamanhoId: string, newQuantity: number) => {
     setCartItems(prevItems => {
         if (newQuantity <= 0) {

@@ -98,7 +98,6 @@ export default function ProdutoPage() {
         setDialogInfo({ title: "Sucesso!", message: `${produto.nome} foi adicionado ao carrinho.`, type: 'success' });
         setDialogOpen(true);
       }
-      // Se 'wasAdded' for falso, o modal de erro do contexto já foi acionado.
     }
   };
 
@@ -117,6 +116,13 @@ export default function ProdutoPage() {
 
   return (
     <>
+      <title>{`${produto.nome} - Rô Alves Joalheria`}</title>
+      <meta name="description" content={produto.descricao.substring(0, 160)} />
+      <meta property="og:title" content={`${produto.nome} - Rô Alves Joalheria`} />
+      <meta property="og:description" content={produto.descricao.substring(0, 160)} />
+      <meta property="og:image" content={produto.imagens[0]?.imagem} />
+      <meta property="og:type" content="product" />
+
       <div className="bg-brancoPerola">
         <Header />
         <main className="container mx-auto px-4 pt-8">
@@ -137,11 +143,10 @@ export default function ProdutoPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 lg:gap-16">
             <div>
               <Swiper
-                modules={[Navigation, Thumbs, Controller]} // Controller é útil para sincronização
+                modules={[Navigation, Thumbs, Controller]}
                 thumbs={{ swiper: thumbsSwiper && !thumbsSwiper.destroyed ? thumbsSwiper : null }}
                 navigation
                 className="w-full aspect-[5/3] rounded-lg overflow-hidden border border-petroleo/10 mb-4 cursor-pointer"
-                // --- ADICIONADO: Evento que dispara a cada mudança de slide ---
                 onSlideChange={(swiper) => {
                   if (thumbsSwiper && !thumbsSwiper.destroyed) {
                     thumbsSwiper.slideTo(swiper.activeIndex);
@@ -162,7 +167,6 @@ export default function ProdutoPage() {
                 watchSlidesProgress={true}
                 modules={[Thumbs, Navigation]}
                 className="produto-images-thumb w-full h-24 md:h-32"
-                // --- ADICIONADO: Propriedades para centralizar e seguir o clique ---
                 centeredSlides={true}
                 slideToClickedSlide={true}
               >

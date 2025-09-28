@@ -1,8 +1,7 @@
-# Forms v1.0.0
+# Forms v2.0.1
 from django import forms
 
 from .models import Contato, ContatoLoja
-from django.core.validators import MinValueValidator
 
 class ContatoLojaAdminForm(forms.ModelForm):
     nome = forms.CharField(label='Nome do Contato', max_length=64)
@@ -41,35 +40,3 @@ class ContatoLojaAdminForm(forms.ModelForm):
             self.instance.contato = contato
 
         return super().save(commit=commit)
-
-class GerarEtiquetaMelhorEnvioForm(forms.Form):
-    selected_ids = forms.CharField(widget=forms.HiddenInput)
-    
-    peso = forms.DecimalField(
-        label='Peso Total do Pacote (kg)',
-        help_text='Exemplo: 0.850 para 850g. Use ponto como separador.',
-        decimal_places=3,
-        max_digits=10,
-        required=True
-    )
-    comprimento = forms.DecimalField(
-        label='Comprimento do Pacote (cm)',
-        decimal_places=2,
-        max_digits=10,
-        required=True,
-        validators=[MinValueValidator(11)]
-    )
-    largura = forms.DecimalField(
-        label='Largura do Pacote (cm)',
-        decimal_places=2,
-        max_digits=10,
-        required=True,
-        validators=[MinValueValidator(10)]
-    )
-    altura = forms.DecimalField(
-        label='Altura do Pacote (cm)',
-        decimal_places=2,
-        max_digits=10,
-        required=True,
-        validators=[MinValueValidator(1)]
-    )

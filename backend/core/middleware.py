@@ -1,3 +1,5 @@
+# Middleware v4.3.2
+
 from django.conf import settings
 
 class SubdomainURLConfMiddleware:

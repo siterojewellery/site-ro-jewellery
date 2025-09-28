@@ -1,4 +1,3 @@
-// frontend/src/components/ui/FiltroProdutos/index.tsx
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { Categoria } from "../../../services/interfaces/apiInterfaces";
