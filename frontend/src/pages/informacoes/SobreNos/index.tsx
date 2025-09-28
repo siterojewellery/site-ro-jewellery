@@ -62,7 +62,7 @@ export default function SobreNosPage() {
         </section>
       </main>
 
-      <WhatsApp />
+      <WhatsApp message="Olá! Gostaria de saber mais sobre a loja." />
       <Cookies />
       <PreFooter />
       <Footer />

@@ -213,7 +213,7 @@ export default function JoiasPage() {
         categoriaInicialId={activeCategoria?.id}
         initial={{ precoMin, precoMax }}
       />
-      <WhatsApp position={openFiltro ? "left" : "right"} />
+      <WhatsApp message="Olá! Gostaria de saber mais sobre as joias." position={openFiltro ? "left" : "right"} />
       <Cookies />
       <PreFooter />
       <Footer />
