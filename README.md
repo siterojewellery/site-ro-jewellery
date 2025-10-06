@@ -31,10 +31,15 @@ O backend expõe a API no container `backend` (porta 8000 interna) e o Nginx pub
 
 **Serviços e URLs**
 
-  - Frontend (Vite + HMR): `http://localhost:5173`
-  - Backend (Django autoreload): `http://localhost:8000`
-  - Admin (Django): `http://localhost:8000/admin`
-
+  - Para desenvolvimento:
+    - Frontend (Vite + HMR): `http://localhost:5173`
+    - Backend (Django autoreload): `http://localhost:8000`
+    - Admin (Django): `http://localhost:8000/admin`
+  - Atualmente em produção:
+    - Frontend (Vite + HMR): `https://compilerhub.store`
+    - API (DRF API): `https://api.compilerhub.store`
+    - Admin (Django): `https://admin.compilerhub.store`
+  
 ## Deploy isolado (frontend e backend)
 
 Para simplificar releases independentes, este repositório agora possui scripts e targets que permitem publicar apenas o frontend (nginx) ou apenas o backend, sem reiniciar os demais serviços.
