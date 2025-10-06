@@ -342,15 +342,18 @@ class PedidoCreateSerializer(serializers.Serializer):
                 "title": "Frete", "quantity": 1, 
                 "unit_price": float(info_entrega.preco_frete), "currency_id": "BRL"
             })
+            base_url = settings.API_URL.rstrip('/')
+            notification_url = f"{base_url}/mp-webhook/"
             preference_data = {
                 "items": items_para_mp,
                 "payer": {"name": contato.nome, "surname": contato.sobrenome, "email": contato.email},
                 "back_urls": {
                     "success": f"{settings.FRONTEND_BASE_URL}/pagamento/sucesso",
                     "failure": f"{settings.FRONTEND_BASE_URL}/pagamento/recusado",
-                    "pending": f"{settings.FRONTEND_BASE_URL}/pagamento/pendente"
+                    "pending": f"{settings.FRONTEND_BASE_URL}/pagamento/pendente",
                 },
                 "auto_return": "approved",
+                "notification_url": notification_url,
                 "external_reference": str(pedido.id),
             }
             

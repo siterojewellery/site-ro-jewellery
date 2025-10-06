@@ -24,9 +24,10 @@ echo "[nginx] Using template file: ${TEMPLATE_FILE}"
 export NGINX_PORT=${NGINX_PORT:-80}
 export FRONTEND_DOMAIN=${FRONTEND_DOMAIN:-localhost}
 export ADMIN_DOMAIN=${ADMIN_DOMAIN:-admin.localhost}
+export API_DOMAIN=${API_DOMAIN:-api.localhost}
 
 # Lista de variáveis a serem substituídas no template
-VARS_TO_SUBSTITUTE='$NGINX_PORT $FRONTEND_DOMAIN $ADMIN_DOMAIN'
+VARS_TO_SUBSTITUTE='$NGINX_PORT $FRONTEND_DOMAIN $ADMIN_DOMAIN $API_DOMAIN'
 
 echo "[nginx] Rendering config with NGINX_PORT=${NGINX_PORT}..."
 

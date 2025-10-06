@@ -18,7 +18,7 @@ class RequestTokenPermission(BasePermission):
 
     def has_permission(self, request, view):
         # A rota /api/init/ é sempre permitida para obter o token inicial.
-        if request.path.startswith('/api/init/'):
+        if request.path.startswith('/api/init/') or request.path.startswith('/init/'):
             return True
 
         # CORREÇÃO: Lê o token diretamente dos cookies enviados pelo navegador.

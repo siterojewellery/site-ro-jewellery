@@ -41,6 +41,8 @@ services:
         value: "5432"
       - key: ADMIN_DOMAIN
         sync: false
+      - key: API_DOMAIN
+        sync: false
       - key: FRONTEND_DOMAIN
         sync: false
       - key: ALLOWED_HOSTS

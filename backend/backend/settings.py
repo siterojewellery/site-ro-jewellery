@@ -16,7 +16,9 @@ except Exception:
 
 ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', '127.0.0.1,localhost').split(',')
 ADMIN_DOMAIN = os.getenv('ADMIN_DOMAIN', 'admin.localhost')
+API_DOMAIN = os.getenv('API_DOMAIN', 'api.localhost')
 FRONTEND_DOMAIN = os.getenv('FRONTEND_DOMAIN', 'localhost:5173')
+API_URL = os.getenv('API_URL', 'api.localhost')
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
@@ -26,6 +28,7 @@ SESSION_COOKIE_SECURE = True
 CSRF_TRUSTED_ORIGINS = [
     f"https://{ADMIN_DOMAIN}",
     f"https://{FRONTEND_DOMAIN}",
+    f"https://{API_DOMAIN}",
 #     f"http://{FRONTEND_DOMAIN}",
 ]
 
@@ -82,7 +85,6 @@ JAZZMIN_UI_TWEAKS = {
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'core.middleware.SubdomainURLConfMiddleware',
-    'core.middleware.APIKeyMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -111,7 +113,7 @@ CORS_ALLOW_ALL_ORIGINS = DEBUG is True
 if not CORS_ALLOW_ALL_ORIGINS:
     # Inclui o FRONTEND_DOMAIN (pode ter porta, ex.: compilerhub.store:82)
     _allowed = set()
-    for d in [FRONTEND_DOMAIN, 'localhost:5173', '127.0.0.1:5173']:
+    for d in [FRONTEND_DOMAIN, ADMIN_DOMAIN, API_DOMAIN, 'localhost:5173', '127.0.0.1:5173']:
         for o in _origins_for(d):
             _allowed.add(o)
     CORS_ALLOWED_ORIGINS = sorted(_allowed)

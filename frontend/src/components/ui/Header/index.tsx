@@ -105,7 +105,10 @@ export default function Header() {
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid h-20 grid-cols-3 items-center">
               <div className="justify-self-start">
-                <button onClick={() => setIsCepModalOpen(true)} className="flex items-center gap-2 text-sm underline hover:opacity-80 transition-opacity">
+                <button 
+                onClick={() => setIsCepModalOpen(true)} className="flex items-center gap-2 text-sm underline hover:opacity-80 transition-opacity"
+                aria-label="Inserir CEP"
+                >
                   <MapPin className="h-4 w-4 flex-shrink-0" />
                   <span className="truncate hidden sm:inline">{endereco ? `Entregar em: ${endereco.cidade} - ${endereco.uf}` : "Informar meu CEP"}</span>
                 </button>
@@ -129,7 +132,10 @@ export default function Header() {
                     />
                   </div>
                   ) : (
-                  <button onClick={() => setIsSearchVisible(true)} className="flex items-center gap-2 text-sm hover:opacity-80 transition-opacity">
+                  <button 
+                    onClick={() => setIsSearchVisible(true)} className="flex items-center gap-2 text-sm hover:opacity-80 transition-opacity"
+                    aria-label="Buscar Produtos"
+                  >
                     <Search className="h-4 w-4" /><span className="hidden sm:inline">Buscar</span>
                   </button>
                   )}
@@ -184,7 +190,7 @@ export default function Header() {
                 onKeyDown={onKeyDown}
                 className="w-full h-9 pl-4 pr-10 rounded-full bg-champanheClaro border-none text-sm placeholder:text-petroleo/60 focus:ring-1 focus:ring-petroleo"
               />
-              <button onClick={handleSearch} className="absolute right-3 top-1/2 -translate-y-1/2 text-petroleo hover:opacity-75">
+              <button onClick={handleSearch} className="absolute right-3 top-1/2 -translate-y-1/2 text-petroleo hover:opacity-75" aria-label="Buscar Produtos">
                 <Search size={20}/>
               </button>
             </div>

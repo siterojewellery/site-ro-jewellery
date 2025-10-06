@@ -8,6 +8,7 @@ from .views import (
     ProdutoViewSet,
     CotarFreteView,
     PedidoCreateView,
+    MercadoPagoWebhookView
 )
 
 router = DefaultRouter()
@@ -20,4 +21,5 @@ urlpatterns = [
     path('init/', InitAPIView.as_view(), name='init'),
     path('cotar-frete/', CotarFreteView.as_view(), name='cotar-frete'),
     path('pedidos/', PedidoCreateView.as_view(), name='pedido-create'),
+    path('mp-webhook/', MercadoPagoWebhookView.as_view(), name='mp-webhook')
 ]

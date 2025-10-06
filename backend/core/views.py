@@ -192,3 +192,63 @@ class PedidoCreateView(generics.CreateAPIView):
         read_serializer = PedidoReadOnlySerializer(pedido_criado)
         headers = self.get_success_headers(read_serializer.data)
         return Response(read_serializer.data, status=status.HTTP_201_CREATED, headers=headers)
+
+## WEBHOOKS
+from django.views.decorators.csrf import csrf_exempt
+from django.utils.decorators import method_decorator
+from django.conf import settings
+from rest_framework.views import APIView
+import mercadopago
+import json
+
+@method_decorator(csrf_exempt, name='dispatch')
+class MercadoPagoWebhookView(APIView):
+    """
+    View para receber notificações de webhook do Mercado Pago.
+    """
+    authentication_classes = []
+    permission_classes = []
+
+    def post(self, request, *args, **kwargs):
+        notification = json.loads(request.body)
+        
+        # O Mercado Pago envia o 'topic' (tipo de evento) e o 'resource' (URL do recurso)
+        # Em versões mais novas da API, o evento é enviado no 'action' e o ID em 'data.id'
+        
+        if notification.get('type') == 'payment':
+            payment_id = notification['data']['id']
+            
+            print(f"Recebida notificação de pagamento: {payment_id}")
+
+            try:
+                # Inicialize o SDK e busque os detalhes completos do pagamento
+                sdk = mercadopago.SDK(settings.MERCADOPAGO_ACCESS_TOKEN)
+                payment_info = sdk.payment().get(payment_id)
+
+                if payment_info["status"] == 200:
+                    payment = payment_info["response"]
+                    
+                    # Verifique se o pagamento está aprovado
+                    if payment.get('status') == 'approved':
+                        external_ref = payment.get('external_reference')
+                        if external_ref:
+                            try:
+                                pedido = Pedido.objects.get(id=external_ref)
+                                
+                                if pedido.status == 'A': # Aguardando Pagamento
+                                    pedido.status = 'E' # Em Preparo
+                                    pedido.save()
+                                    print(f"Status do Pedido {pedido.id} atualizado para 'Em Preparo'")
+                                else:
+                                    print(f"Pedido {pedido.id} já teve seu status processado anteriormente.")
+
+                            except Pedido.DoesNotExist:
+                                print(f"ERRO: Pedido com external_reference '{external_ref}' não encontrado.")
+                else:
+                    print(f"Erro ao buscar detalhes do pagamento {payment_id} no Mercado Pago.")
+
+            except Exception as e:
+                print(f"Erro ao processar webhook do Mercado Pago: {e}")
+                return Response(status=status.HTTP_400_BAD_REQUEST)
+
+        return Response(status=status.HTTP_200_OK)

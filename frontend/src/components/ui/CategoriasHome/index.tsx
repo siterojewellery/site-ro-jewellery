@@ -39,16 +39,17 @@ const CategoriaItem = ({ categoria }: { categoria: Categoria }) => {
     <Link
       to={`/joias?categoria=${categoriaSlug}`}
       className="flex flex-col items-center group text-center"
+      aria-label={`Ver categoria: ${categoria.nome_categoria}`}
     >
       <div className="w-full max-w-[280px] aspect-square bg-brancoPerola overflow-hidden rounded-lg shadow-sm group-hover:scale-105 group-hover:shadow-lg transition-all duration-300">
         <img
           src={HTTPToHTTTS(categoria.primeiro_thumbnail || categoria.primeira_imagem) || '/placeholder.svg'}
-          alt={categoria.nome_categoria}
+          alt=""
           className="w-full h-full object-cover"
           loading="lazy"
         />
       </div>
-      <p className="mt-4 font-BodoniMT text-petroleo text-2xl md:text-3xl">
+      <p className="mt-4 font-BodoniMT text-petroleo text-2xl md:text-3xl" aria-hidden="true">
         {categoria.nome_categoria}
       </p>
     </Link>
@@ -57,7 +58,7 @@ const CategoriaItem = ({ categoria }: { categoria: Categoria }) => {
 
 // Componente principal do carrossel de categorias
 export default function CategoriasHome() {
-  const { data: topCategorias, loading, error } = useApi<Categoria[]>(getTopCategorias, 6);
+  const { data: topCategorias, loading, error } = useApi<Categoria[]>(getTopCategorias, 5);
 
   if (loading) {
     return <CategoriasHomeSkeleton />;
@@ -110,10 +111,16 @@ export default function CategoriasHome() {
           </SwiperSlide>
         </Swiper>
         
-        <button className="swiper-button-prev-custom absolute top-[40%] -translate-y-1/2 -left-4 md:-left-8 z-10 p-2 bg-brancoPerola/80 rounded-full shadow-md hover:bg-brancoPerola transition-colors">
+        <button 
+          className="swiper-button-prev-custom absolute top-[40%] -translate-y-1/2 -left-4 md:-left-8 z-10 p-2 bg-brancoPerola/80 rounded-full shadow-md hover:bg-brancoPerola transition-colors"
+          aria-label="Categoria anterior"
+        >
           <ChevronLeft className="text-petroleo" />
         </button>
-        <button className="swiper-button-next-custom absolute top-[40%] -translate-y-1/2 -right-4 md:-right-8 z-10 p-2 bg-brancoPerola/80 rounded-full shadow-md hover:bg-brancoPerola transition-colors">
+        <button 
+          className="swiper-button-next-custom absolute top-[40%] -translate-y-1/2 -right-4 md:-right-8 z-10 p-2 bg-brancoPerola/80 rounded-full shadow-md hover:bg-brancoPerola transition-colors"
+          aria-label="Próxima Categoria"
+        >
           <ChevronRight className="text-petroleo" />
         </button>
       </div>
