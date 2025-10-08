@@ -7,15 +7,16 @@ services:
     env: docker
     dockerfilePath: backend/Dockerfile
     autoDeploy: true
-    plan: starter
+    plan: free # Alterado de 'starter' para 'free' para tentar usar o plano gratuito
     region: oregon
     healthCheckPath: /admin/login/
     numInstances: 1
     # Render will route to the container's exposed port; backend honors $PORT.
-    disk:
-      name: media
-      mountPath: /usr/src/app/media
-      sizeGB: 1
+    # Discos persistentes não são suportados no plano gratuito, esta seção foi removida ou comentada.
+    # disk:
+    #   name: media
+    #   mountPath: /usr/src/app/media
+    #   sizeGB: 1
     envVars:
       - key: DEBUG
         value: "False"
@@ -75,4 +76,3 @@ services:
     envVars:
       - key: VITE_API_URL
         sync: false
-
